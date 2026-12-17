@@ -109,7 +109,7 @@ Set `DATABASE_URL=postgres://...` to keep the database in Postgres. Public links
 the host and protocol forwarded by a reverse proxy. To use the published image instead of building locally:
 
 ```sh
-PACKRAT_IMAGE=ghcr.io/quantelligent/packrat:latest docker compose -f docker/compose.yaml up -d
+PACKRAT_IMAGE=ghcr.io/quantgebra/packrat:latest docker compose -f docker/compose.yaml up -d
 ```
 
 To build the image without Compose:

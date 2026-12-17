@@ -2,7 +2,7 @@
 #
 #     docker compose -f docker/compose.yaml up --build -d
 #
-# Set PACKRAT_IMAGE=ghcr.io/quantelligent/packrat:latest to pull the published image instead.
+# Set PACKRAT_IMAGE=ghcr.io/quantgebra/packrat:latest to pull the published image instead.
 # Everything PackRat keeps is in the data directory mounted at /data.
 name: packrat
 

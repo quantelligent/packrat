@@ -103,7 +103,7 @@ jobs:
       contents: read
     steps:
       - name: Create release in YardDog
-        uses: quantelligent/yarddog/.github/actions/create-release@main
+        uses: quantgebra/yarddog/.github/actions/create-release@main
         with:
           yarddog-url: ${{ vars.YARDDOG_URL }}
           api-key: ${{ secrets.YARDDOG_API_KEY }}
