@@ -4,6 +4,7 @@
 packages:
   - packrat-server
   - packrat-cli
+  - packrat-skills
 
 allowBuilds:
   # allow esbuild to install the native executable used by the test tools.

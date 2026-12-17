@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "description": "PackRat artifact repository workspace: server and CLI packages",
+  "description": "PackRat artifact repository workspace: server, CLI, and agent skills packages",
   "scripts": {
     "build": "pnpm -r build",
     "check": "pnpm -r check",

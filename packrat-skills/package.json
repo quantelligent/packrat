@@ -1,0 +1,39 @@
+{
+  "name": "@quantgebra/packrat-skills",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Agent skills for operating PackRat artifact repository servers and publishing packages",
+  "main": "dist/skills-catalog.js",
+  "types": "dist/skills-catalog.d.ts",
+  "type": "commonjs",
+  "exports": {
+    ".": {
+      "types": "./dist/skills-catalog.d.ts",
+      "default": "./dist/skills-catalog.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "src",
+    "tsconfig.json",
+    "README.md"
+  ],
+  "bin": {
+    "packrat-skills": "./dist/cli.js"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\"",
+    "build": "npm run clean && tsc && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
+    "check": "tsc --noEmit",
+    "test": "pnpm build && node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -25,8 +25,11 @@ const execFileAsync: (
 
 // matches relative markdown links (./references/...) inside SKILL.md files.
 const RELATIVE_LINK_REGEXP: RegExp = /\]\((\.\/[^)#]+)(?:#[^)]+)?\)/g;
-// path to the server package's shipped skills directory.
-const SKILLS_DIRECTORY_PATH: string = path.resolve(__dirname, "..", "..", "..", "..", "skills");
+// path to the @quantgebra/packrat-skills package's shipped skills directory.
+const SKILLS_DIRECTORY_PATH: string = path.join(
+    path.dirname(require.resolve("@quantgebra/packrat-skills/package.json")),
+    "skills",
+);
 // maximum time allowed for an HTTP skills archive round-trip and tar extraction test.
 const TEST_TIMEOUT_MS: number = 15000;
 

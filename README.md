@@ -56,9 +56,9 @@ container with one data volume: a SQLite database by default, or Postgres when c
   are revealed once and only their SHA-256 hashes are stored, with last-used timestamps tracked and per-key revocation
   or whole-account disablement at any time. Administrators can delete unused Maven releases or packages when they have
   no recorded downloads or same-repository dependents.
-- **Agent skills and MCP**: ships version-matched agent skills (`packrat-packages` and `packrat-server`, downloadable as
-  `/api/skills.tar.gz`) and a built-in read-only Streamable HTTP Model Context Protocol endpoint (`/mcp`) documented at
-  `/llm-tools`.
+- **Agent skills and MCP**: ships version-matched agent skills (`@quantgebra/packrat-skills`: `packrat-packages` and
+  `packrat-server`, downloadable from a running server as `/api/skills.tar.gz`) and a built-in read-only Streamable HTTP
+  Model Context Protocol endpoint (`/mcp`) documented at `/llm-tools`.
 
 ## Why
 
@@ -73,8 +73,9 @@ container with one data volume: a SQLite database by default, or Postgres when c
 
 ## Development
 
-This repository is a pnpm workspace with two packages: `packrat-server/` (the `@quantgebra/packrat-server` Express server) and
-`packrat-cli/` (the `@quantgebra/packrat-cli` command-line client).
+This repository is a pnpm workspace with three packages: `packrat-server/` (the `@quantgebra/packrat-server` Express
+server), `packrat-cli/` (the `@quantgebra/packrat-cli` command-line client), and `packrat-skills/` (the
+`@quantgebra/packrat-skills` agent skills package).
 
 - `pnpm --filter @quantgebra/packrat-server dev` — starts the server locally with hot reload, using `packrat-server/.env.dev` for configuration.
 - `pnpm test` — runs every package's tests; the server's run on an in-memory SQLite database, or on Postgres when

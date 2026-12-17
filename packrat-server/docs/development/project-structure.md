@@ -106,6 +106,11 @@ packrat-server/               @quantgebra/packrat-server package: the Express se
 packrat-cli/                  @quantgebra/packrat-cli package: the packrat command-line client
   src/                        command implementations, HTTP client, and configuration
   tests/                      node:test unit tests and server-backed integration tests
+
+packrat-skills/               @quantgebra/packrat-skills package: shipped agent skills and local installer CLI
+  skills/                     packrat-packages and packrat-server skill directories served by /api/skills.tar.gz
+  src/                        SkillsCatalog and packrat-skills CLI
+  tests/                      node:test unit tests
 ```
 
 ## Placement rules

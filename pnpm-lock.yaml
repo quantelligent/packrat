@@ -59,6 +59,9 @@ importers:
       '@quantgebra/auth-http':
         specifier: file:vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz
         version: file:packrat-server/vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz(@mikro-orm/core@7.2.4)(express@5.3.0(supports-color@5.5.0))
+      '@quantgebra/packrat-skills':
+        specifier: workspace:*
+        version: link:../packrat-skills
       '@quantgebra/rbac':
         specifier: file:vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz
         version: file:packrat-server/vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz(@mikro-orm/core@7.2.4)
@@ -138,6 +141,15 @@ importers:
       vitest:
         specifier: ^1.6.0
         version: 1.6.1(@types/node@20.19.30)(supports-color@5.5.0)
+
+  packrat-skills:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.12.7
+        version: 20.19.30
+      typescript:
+        specifier: ^5.4.5
+        version: 5.9.3
 
 packages:
 

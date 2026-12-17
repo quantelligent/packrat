@@ -30,7 +30,7 @@ export type CoreConfigInput = {
     viewsRoot?: string;
     // directory containing the Markdown guides served to browsers; defaults to the package's docs/.
     docsRoot?: string;
-    // directory containing the shipped agent skill folders; defaults to the package's skills/.
+    // directory containing the shipped agent skill folders; defaults to @quantgebra/packrat-skills/skills/.
     skillsRoot?: string;
     // root directory for server data: upload staging and the default base for module storage roots.
     dataRoot?: string;
@@ -83,6 +83,13 @@ export class ServerConfig {
     // =================================================================================================================
     // CLASS
     // =================================================================================================================
+    // -----------------------------------------------------------------------------------------------------------------
+    // resolve the default skills directory from the @quantgebra/packrat-skills workspace dependency.
+    private static defaultSkillsRoot(): string {
+        const packageManifestPath: string = require.resolve("@quantgebra/packrat-skills/package.json");
+        const result: string = path.join(path.dirname(packageManifestPath), "skills");
+        return result;
+    }
 
     // =================================================================================================================
     // INSTANCE
@@ -110,7 +117,7 @@ export class ServerConfig {
             publicPath: path.resolve(options.core.publicPath),
             viewsRoot: path.resolve(options.core.viewsRoot ?? path.resolve(__dirname, "..", "..", "ui", "views")),
             docsRoot: path.resolve(options.core.docsRoot ?? path.resolve(__dirname, "..", "..", "docs")),
-            skillsRoot: path.resolve(options.core.skillsRoot ?? path.resolve(__dirname, "..", "..", "skills")),
+            skillsRoot: path.resolve(options.core.skillsRoot ?? ServerConfig.defaultSkillsRoot()),
             dataRoot,
             serverVersion: options.core.serverVersion ?? ServerVersion.load(),
         };

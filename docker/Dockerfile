@@ -9,9 +9,11 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packrat-server/package.json packrat-server/
 COPY packrat-server/vendor packrat-server/vendor
 COPY packrat-cli/package.json packrat-cli/
-RUN pnpm install --frozen-lockfile --filter @quantgebra/packrat-server
+COPY packrat-skills/package.json packrat-skills/
+RUN pnpm install --frozen-lockfile --filter @quantgebra/packrat-server...
+COPY packrat-skills packrat-skills
 COPY packrat-server packrat-server
-RUN pnpm --filter @quantgebra/packrat-server build
+RUN pnpm --filter @quantgebra/packrat-skills build && pnpm --filter @quantgebra/packrat-server build
 ARG BUILD_VERSION=""
 ARG BUILD_COMMIT=""
 ARG BUILD_TIME=""
@@ -34,11 +36,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packrat-server/package.json packrat-server/
 COPY packrat-server/vendor packrat-server/vendor
 COPY packrat-cli/package.json packrat-cli/
-RUN pnpm install --prod --frozen-lockfile --filter @quantgebra/packrat-server && npm uninstall --global pnpm
+COPY packrat-skills/package.json packrat-skills/
+COPY packrat-skills/skills packrat-skills/skills
+COPY --from=build /workspace/packrat-skills/dist packrat-skills/dist
+RUN pnpm install --prod --frozen-lockfile --filter @quantgebra/packrat-server... && npm uninstall --global pnpm
 COPY --from=build /workspace/packrat-server/dist packrat-server/dist
 COPY packrat-server/ui packrat-server/ui
 COPY packrat-server/docs packrat-server/docs
-COPY packrat-server/skills packrat-server/skills
 
 ENV NODE_ENV=production \
     HOME=/tmp \
