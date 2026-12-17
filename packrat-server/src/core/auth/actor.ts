@@ -38,17 +38,19 @@ export class Actor {
     }
 
     // -----------------------------------------------------------------------------------------------------------------
-    // create the request actor from an active personal or service-account API key and its resolved RBAC capabilities.
+    // create the request actor from an active personal or service-account API key and its resolved RBAC publish paths;
+    // API keys never carry browser-only server administration rights.
     public static fromApiKey(
         owner: UserRecord,
         apiKey: ApiKeyRecord,
         roleNames: string[],
-        isAdmin: boolean = !apiKey.isReadOnly && roleNames.includes(RoleRecord.ADMINISTRATORS),
+        isAdmin: boolean = false,
         repositoryPaths: readonly string[] = [],
     ): Actor {
+        const effectiveAdmin: boolean = !apiKey.isReadOnly && isAdmin;
         const result: Actor = new Actor(
             "api_key_user",
-            isAdmin,
+            effectiveAdmin,
             owner.issuer === UserRecord.SERVICE_ISSUER,
             apiKey.isReadOnly,
             owner.id,

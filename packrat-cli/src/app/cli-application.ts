@@ -9,6 +9,7 @@ import type {ConfigurationReport} from "@/configuration/cli-configuration";
 import {CliOutput, OutputOptions} from "@/infrastructure/cli-output";
 import {CliError} from "@/infrastructure/cli-error";
 import {PackRatClient} from "@/client/packrat-client";
+import type {ApiKeyWhoamiJsonType} from "@/client/protocol";
 import {TransactionCommands} from "@/transactions/transaction-commands";
 import {ArtifactCommands} from "@/artifacts/artifact-commands";
 import {MavenCommands} from "@/maven/maven-commands";
@@ -30,6 +31,36 @@ export class CliApplication {
     // =================================================================================================================
     // CLASS
     // =================================================================================================================
+    // -----------------------------------------------------------------------------------------------------------------
+    // format a readable terminal summary of an API key's owner, ceiling, and effective publish capabilities.
+    private static formatWhoamiSummary(report: ApiKeyWhoamiJsonType): string {
+        const ceilingText: string = report.key.isReadOnly ? "read-only ceiling" : "full owner permissions";
+        const ownerKind: string = report.owner.isServiceAccount ? "service account" : "user";
+        let rolesText: string = "none";
+        if (report.permissions.roleNames.length > 0) {
+            rolesText = report.permissions.roleNames.join(", ");
+        }
+        let publishText: string = "no (read / download only)";
+        if (report.permissions.canPublish) {
+            let pathsText: string;
+            if (report.permissions.repositoryPaths.includes("/")) {
+                pathsText = "all repositories (/)";
+            }
+            else {
+                pathsText = report.permissions.repositoryPaths.join(", ");
+            }
+            publishText = `yes (${pathsText})`;
+        }
+        const lines: string[] = [
+            `Key: ${report.key.name} (${report.key.prefix}...)`,
+            `Acts as: ${report.owner.displayName} (${report.owner.username}, ${ownerKind})`,
+            `Ceiling: ${ceilingText}`,
+            `Roles: ${rolesText}`,
+            `Can publish: ${publishText}`,
+        ];
+        const result: string = lines.join("\n");
+        return result;
+    }
 
     // =================================================================================================================
     // INSTANCE
@@ -182,6 +213,13 @@ export class CliApplication {
             .action(async (_options: OutputOptions, command: Command) => {
                 const options: OutputOptions = command.optsWithGlobals<OutputOptions>();
                 this.cliOutput.print(await this.client().health(), options);
+            });
+        this.program.command("whoami").description("Verify the active API key and print its owner, ceiling, and publish permissions")
+            .action(async (_options: OutputOptions, command: Command) => {
+                const options: OutputOptions = command.optsWithGlobals<OutputOptions>();
+                const report: ApiKeyWhoamiJsonType = await this.client().whoami();
+                const summary: string = CliApplication.formatWhoamiSummary(report);
+                this.cliOutput.print(report, options, summary);
             });
     }
 

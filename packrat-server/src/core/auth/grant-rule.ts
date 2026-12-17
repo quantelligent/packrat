@@ -53,7 +53,7 @@ export class GrantRule {
         {
             name: "admin",
             label: "Full server administration",
-            description: "Manage authentication, roles, users, service accounts, repositories, monitoring, and all uploads.",
+            description: "Manage authentication, roles, users, service accounts, repositories, and monitoring in the browser UI (does not grant package publishing; add a publish role separately).",
         },
     ];
 

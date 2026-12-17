@@ -9,8 +9,15 @@ import * as streamPromises from "node:stream/promises";
 import {Readable} from "node:stream";
 import FormData from "form-data";
 import * as z from "zod";
-import {ArtifactsSchema, PackagesSchema, TransactionJsonSchema, UploadJsonSchema, VersionsSchema} from "@/client/protocol";
-import type {TransactionSourceInput, TransactionJsonType, UploadJsonType} from "@/client/protocol";
+import {
+    ApiKeyWhoamiJsonSchema,
+    ArtifactsSchema,
+    PackagesSchema,
+    TransactionJsonSchema,
+    UploadJsonSchema,
+    VersionsSchema,
+} from "@/client/protocol";
+import type {ApiKeyWhoamiJsonType, TransactionSourceInput, TransactionJsonType, UploadJsonType} from "@/client/protocol";
 import type {ArtifactFiles} from "@/artifacts/artifact-files";
 import type {CliConfiguration} from "@/configuration/cli-configuration";
 import {CliError} from "@/infrastructure/cli-error";
@@ -201,6 +208,13 @@ export class PackRatClient {
     // health is deliberately public; success here does not prove that a key can publish.
     async health(): Promise<unknown> {
         return this.json("GET", "/health", z.unknown(), undefined, "none");
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // inspect the active API key's owner, read-only ceiling, roles, and authorized repository publish paths.
+    async whoami(): Promise<ApiKeyWhoamiJsonType> {
+        const result: ApiKeyWhoamiJsonType = await this.json("GET", "/api/whoami", ApiKeyWhoamiJsonSchema);
+        return result;
     }
 
     // -----------------------------------------------------------------------------------------------------------------

@@ -24,6 +24,21 @@ function readMintedKey(html: string): string {
 }
 
 // =====================================================================================================================
+// extract the detail URL (/account/keys/<id>) associated with a named key row on /account/keys.
+function readDetailPathForName(html: string, keyName: string): string {
+    const escapedName: string = keyName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern: RegExp = new RegExp(
+        `href="(/account/keys/[0-9a-f-]+)"><strong>${escapedName}</strong>`,
+    );
+    const match: RegExpExecArray | null = pattern.exec(html);
+    if (match === null) {
+        throw new Error(`expected detail link for key "${keyName}"`);
+    }
+    const result: string = match[1];
+    return result;
+}
+
+// =====================================================================================================================
 // extract the key ID associated with a named row in /account/keys so tests can revoke a specific key.
 function readRevokePathForName(html: string, keyName: string): string {
     const escapedName: string = keyName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -43,7 +58,7 @@ afterAll(async (): Promise<void> => {
 });
 
 describe("unified api keys, service accounts, and rbac publish scopes", () => {
-    it("supports multiple personal keys, per-key revocation, read-only ceiling, and skills download", async () => {
+    it("separates administrator privileges from publishing, defaults personal keys to read-only, and enforces ceilings", async () => {
         const {app}: TestServer = await TestServer.create(testUtils.testDatabase);
         const adminAgent: ReturnType<typeof request.agent> = await testUtils.loginTestUser(
             app,
@@ -52,11 +67,15 @@ describe("unified api keys, service accounts, and rbac publish scopes", () => {
                 isAdmin: true,
             },
         );
-        const adminCsrf: string = (await adminAgent.get("/api/me").expect(200)).body.user.csrfToken;
+        const meBody: {user: {userId: string; csrfToken: string}} = (await adminAgent.get("/api/me").expect(200)).body;
+        const adminUserId: string = meBody.user.userId;
+        const adminCsrf: string = meBody.user.csrfToken;
 
+        // personal key workbench pre-selects the read-only ceiling by default
         const newForm: request.Response = await adminAgent.get("/account/keys/new").expect(200);
         expect(newForm.text).toContain("New API key");
         expect(newForm.text).toContain("Permission ceiling");
+        expect(newForm.text).toMatch(/name="ceiling" value="readonly" checked/);
 
         const fullCreated: request.Response = await adminAgent
             .post("/account/keys")
@@ -70,6 +89,7 @@ describe("unified api keys, service accounts, and rbac publish scopes", () => {
             .expect(200);
         const fullKey: string = readMintedKey(fullCreated.text);
 
+        // omitting ceiling on a personal key also defaults safely to read-only
         const readOnlyCreated: request.Response = await adminAgent
             .post("/account/keys")
             .type("form")
@@ -77,12 +97,31 @@ describe("unified api keys, service accounts, and rbac publish scopes", () => {
                 _csrf: adminCsrf,
                 name: "admin-readonly-key",
                 expiresInDays: "30",
-                ceiling: "readonly",
             })
             .expect(200);
         const readOnlyKey: string = readMintedKey(readOnlyCreated.text);
 
-        // the administrator's full key inherits publish permissions, while the read-only key is capped to reads
+        // holding administrators alone does NOT allow an API key to publish, even with ceiling="full"
+        const ungrantedTx: request.Response = await request(app)
+            .post("/transactions")
+            .set("Authorization", `Bearer ${fullKey}`)
+            .expect(201);
+        await request(app)
+            .put(`/transactions/${ungrantedTx.body.id}/maven/releases/com/example/demo/1.0.0/demo-1.0.0.jar`)
+            .set("Authorization", `Bearer ${fullKey}`)
+            .send(Buffer.from("jar-bytes"))
+            .expect(403);
+
+        // explicitly assigning publish:maven:releases enables publishing on the full key, while the read-only key stays capped
+        await adminAgent
+            .post(`/admin/users/${adminUserId}/roles`)
+            .type("form")
+            .send({
+                _csrf: adminCsrf,
+                roleNames: ["administrators", "publish:maven:releases"],
+            })
+            .expect(200);
+
         const fullTx: request.Response = await request(app)
             .post("/transactions")
             .set("Authorization", `Bearer ${fullKey}`)
@@ -131,6 +170,170 @@ describe("unified api keys, service accounts, and rbac publish scopes", () => {
             .get("/api/skills")
             .set("Authorization", `Bearer ${readOnlyKey}`)
             .expect(200);
+    }, TEST_TIMEOUT_MS);
+
+    it("shows post-creation API key permissions, ceiling suppression, key activity, and /api/whoami", async () => {
+        const {app}: TestServer = await TestServer.create(testUtils.testDatabase);
+        const adminAgent: ReturnType<typeof request.agent> = await testUtils.loginTestUser(
+            app,
+            {
+                loginName: "inspect-admin",
+                isAdmin: true,
+            },
+        );
+        const adminMe: {user: {userId: string; csrfToken: string}} = (await adminAgent.get("/api/me").expect(200)).body;
+        const adminUserId: string = adminMe.user.userId;
+        const adminCsrf: string = adminMe.user.csrfToken;
+
+        const memberAgent: ReturnType<typeof request.agent> = await testUtils.loginTestUser(
+            app,
+            {loginName: "inspect-member"},
+        );
+        const memberCsrf: string = (await memberAgent.get("/api/me").expect(200)).body.user.csrfToken;
+
+        const adminFullPage: request.Response = await adminAgent
+            .post("/account/keys")
+            .type("form")
+            .send({
+                _csrf: adminCsrf,
+                name: "personal-full",
+                expiresInDays: "30",
+                ceiling: "full",
+            })
+            .expect(200);
+        const adminFullToken: string = readMintedKey(adminFullPage.text);
+
+        const adminCappedPage: request.Response = await adminAgent
+            .post("/account/keys")
+            .type("form")
+            .send({
+                _csrf: adminCsrf,
+                name: "personal-capped",
+                expiresInDays: "30",
+                ceiling: "readonly",
+            })
+            .expect(200);
+        const adminCappedToken: string = readMintedKey(adminCappedPage.text);
+
+        const memberKeyPage: request.Response = await memberAgent
+            .post("/account/keys")
+            .type("form")
+            .send({
+                _csrf: memberCsrf,
+                name: "member-default",
+                expiresInDays: "30",
+                ceiling: "full",
+            })
+            .expect(200);
+        const memberToken: string = readMintedKey(memberKeyPage.text);
+
+        const fullDetailPath: string = readDetailPathForName(adminCappedPage.text, "personal-full");
+        const cappedDetailPath: string = readDetailPathForName(adminCappedPage.text, "personal-capped");
+        const memberDetailPath: string = readDetailPathForName(memberKeyPage.text, "member-default");
+
+        // before any publish:* role is assigned, even an admin's full-ceiling key shows read & download only
+        const adminOnlyDetail: request.Response = await adminAgent.get(fullDetailPath).expect(200);
+        expect(adminOnlyDetail.text).toContain("read &amp; download only");
+        expect(adminOnlyDetail.text).toContain("holds administrative access only; assign a publish:* role to allow publishing");
+        expect(adminOnlyDetail.text).toContain("server administration (browser UI only; does not grant publishing)");
+
+        const adminOnlyWhoami: request.Response = await request(app)
+            .get("/api/whoami")
+            .set("Authorization", `Bearer ${adminFullToken}`)
+            .expect(200);
+        expect(adminOnlyWhoami.body.permissions.isAdmin).toBe(false);
+        expect(adminOnlyWhoami.body.permissions.canPublish).toBe(false);
+        expect(adminOnlyWhoami.body.permissions.repositoryPaths).toEqual([]);
+
+        // now explicitly assign publish:all alongside administrators
+        await adminAgent
+            .post(`/admin/users/${adminUserId}/roles`)
+            .type("form")
+            .send({
+                _csrf: adminCsrf,
+                roleNames: ["administrators", "publish:all"],
+            })
+            .expect(200);
+
+        // /account/keys inventory now clearly distinguishes the publish-capable key from the read-only key
+        const refreshedInventory: request.Response = await adminAgent.get("/account/keys").expect(200);
+        expect(refreshedInventory.text).toContain("publish: all repositories (/)");
+        expect(refreshedInventory.text).toContain("read-only ceiling");
+
+        // perform a publish-staging request with personal-full so an audit event is recorded against that key
+        const txResponse: request.Response = await request(app)
+            .post("/transactions")
+            .set("Authorization", `Bearer ${adminFullToken}`)
+            .expect(201);
+        await request(app)
+            .put(`/transactions/${String(txResponse.body.id)}/maven/releases/com/example/demo/1.0.0/demo-1.0.0.jar`)
+            .set("Authorization", `Bearer ${adminFullToken}`)
+            .send(Buffer.from("jar-bytes"))
+            .expect(201);
+
+        // wait briefly for asynchronous audit flush, then inspect the full-permission key detail page
+        let hasRecordedKeyActivity: boolean = false;
+        let fullDetailHtml: string = "";
+        for (let attempt: number = 0; attempt < 20 && !hasRecordedKeyActivity; attempt += 1) {
+            const detailResponse: request.Response = await adminAgent.get(fullDetailPath).expect(200);
+            fullDetailHtml = detailResponse.text;
+            hasRecordedKeyActivity = fullDetailHtml.includes("MAVEN_") || fullDetailHtml.includes("TRANSACTION_");
+            if (!hasRecordedKeyActivity) {
+                await new Promise<void>((resolve) => setTimeout(resolve, 25));
+            }
+        }
+        expect(fullDetailHtml).toContain("can publish");
+        expect(fullDetailHtml).toContain("publish on all repositories (/)");
+        expect(hasRecordedKeyActivity).toBe(true);
+
+        // the read-only key detail page shows that publish:all is suppressed by the ceiling (while administrators has no write grant)
+        const cappedDetail: request.Response = await adminAgent.get(cappedDetailPath).expect(200);
+        expect(cappedDetail.text).toContain("read &amp; download only");
+        expect(cappedDetail.text).toContain("suppressed by read-only ceiling");
+        expect(cappedDetail.text).toContain("capped by this key&#39;s read-only ceiling");
+
+        // non-admins can inspect their own key's permissions, cannot inspect another user's key, and get 404 on unknown
+        const memberOwnDetail: request.Response = await memberAgent.get(memberDetailPath).expect(200);
+        expect(memberOwnDetail.text).toContain("holds no publish roles");
+        await memberAgent.get(fullDetailPath).expect(403);
+        await adminAgent.get("/account/keys/00000000-0000-0000-0000-000000000000").expect(404);
+
+        // GET /api/whoami requires an API key (refusing browser cookies alone) and reports effective permissions
+        await adminAgent.get("/api/whoami").expect(401);
+        const fullWhoami: request.Response = await request(app)
+            .get("/api/whoami")
+            .set("Authorization", `Bearer ${adminFullToken}`)
+            .expect(200);
+        expect(fullWhoami.body.key.name).toBe("personal-full");
+        expect(fullWhoami.body.key.isReadOnly).toBe(false);
+        expect(fullWhoami.body.permissions.isAdmin).toBe(false);
+        expect(fullWhoami.body.permissions.canPublish).toBe(true);
+        expect(fullWhoami.body.permissions.repositoryPaths).toEqual(["/"]);
+
+        const cappedWhoami: request.Response = await request(app)
+            .get("/api/whoami")
+            .set("Authorization", `Bearer ${adminCappedToken}`)
+            .expect(200);
+        expect(cappedWhoami.body.key.name).toBe("personal-capped");
+        expect(cappedWhoami.body.key.isReadOnly).toBe(true);
+        expect(cappedWhoami.body.permissions.canPublish).toBe(false);
+        expect(cappedWhoami.body.permissions.repositoryPaths).toEqual([]);
+
+        const memberWhoami: request.Response = await request(app)
+            .get("/api/whoami")
+            .set("Authorization", `Bearer ${memberToken}`)
+            .expect(200);
+        expect(memberWhoami.body.permissions.canPublish).toBe(false);
+
+        // monitoring logs filter by apiKeyId and include the human-readable actorApiKeyLabel
+        const fullKeyId: string = String(fullWhoami.body.key.id);
+        const keyLogs: request.Response = await adminAgent
+            .get("/api/monitoring/logs")
+            .query({apiKeyId: fullKeyId})
+            .expect(200);
+        expect(keyLogs.body.items.length).toBeGreaterThan(0);
+        expect(keyLogs.body.items[0].actorApiKeyId).toBe(fullKeyId);
+        expect(keyLogs.body.items[0].actorApiKeyLabel).toContain("personal-full (yd_");
     }, TEST_TIMEOUT_MS);
 
     it("manages service accounts, repository publish roles, custom subpath rules, and account disablement", async () => {

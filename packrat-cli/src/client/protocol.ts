@@ -79,6 +79,44 @@ export const ErrorSchema = z.object({
 });
 
 // =====================================================================================================================
+// the authenticated API key summary inside GET /api/whoami.
+const WhoamiKeyJsonSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    prefix: z.string(),
+    isReadOnly: z.boolean(),
+    createdAt: z.string(),
+    expiresAt: z.string().nullable(),
+    lastUsedAt: z.string().nullable(),
+});
+
+// =====================================================================================================================
+// the owner account summary inside GET /api/whoami.
+const WhoamiOwnerJsonSchema = z.object({
+    userId: z.string(),
+    username: z.string(),
+    displayName: z.string(),
+    isServiceAccount: z.boolean(),
+});
+
+// =====================================================================================================================
+// the effective permission summary inside GET /api/whoami.
+const WhoamiPermissionsJsonSchema = z.object({
+    roleNames: z.array(z.string()),
+    isAdmin: z.boolean(),
+    canPublish: z.boolean(),
+    repositoryPaths: z.array(z.string()),
+});
+
+// =====================================================================================================================
+// JSON document returned by GET /api/whoami for an authenticated API key.
+export const ApiKeyWhoamiJsonSchema = z.object({
+    key: WhoamiKeyJsonSchema,
+    owner: WhoamiOwnerJsonSchema,
+    permissions: WhoamiPermissionsJsonSchema,
+});
+
+// =====================================================================================================================
 export type BuildInfo = z.infer<typeof BuildInfoSchema>;
 // =====================================================================================================================
 export type TransactionSourceInput = z.infer<typeof TransactionSourceInputSchema>;
@@ -86,3 +124,5 @@ export type TransactionSourceInput = z.infer<typeof TransactionSourceInputSchema
 export type TransactionJsonType = z.infer<typeof TransactionJsonSchema>;
 // =====================================================================================================================
 export type UploadJsonType = z.infer<typeof UploadJsonSchema>;
+// =====================================================================================================================
+export type ApiKeyWhoamiJsonType = z.infer<typeof ApiKeyWhoamiJsonSchema>;

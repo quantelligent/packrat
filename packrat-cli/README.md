@@ -25,7 +25,7 @@ Supply a key from your shell or CI secret store:
 export PACKRAT_API_KEY='your-api-key'
 ```
 
-For local CLI use, `packrat authenticate --profile local` asks for a key without displaying what you type. Add `--stdin` to read it from a pipe. Saving a key does not check its server permissions.
+For local CLI use, `packrat authenticate --profile local` asks for a key without displaying what you type. Add `--stdin` to read it from a pipe. Saving a key does not check its server permissions; run `packrat whoami` to verify the key and inspect its owner, ceiling, roles, and writable repository paths.
 
 Configuration and credentials live together in `~/.packrat/config.yaml`; the directory has owner-only access (`0700`) and the file has owner-only read/write access (`0600`). Each named profile keeps one server address and its saved key:
 
@@ -61,6 +61,7 @@ Add `--json` for machine-readable output. Diagnostics go to stderr. `transaction
 | `authenticate --profile <name>` | Save a profile's key using hidden input, or use `--stdin` for a pipe. |
 | `logout --profile <name>` | Remove a profile's saved key while preserving its server address. |
 | `health` | Check availability, without checking publishing permission. |
+| `whoami` | Verify the active API key and show its owner, read-only ceiling, roles, and publish paths. |
 | `transaction start` | Open an empty transaction for any mix of Maven, Python and generic files. |
 | `transaction status <id>` | Show state, package versions, files, expiry, and upload URL. |
 | `transaction status <id> --field uploadUrl` | Print one field for a shell script. |

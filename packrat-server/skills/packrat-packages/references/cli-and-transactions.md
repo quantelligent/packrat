@@ -32,6 +32,10 @@ packrat logout --profile prod
 
 # Public unauthenticated server liveness & version check:
 packrat health --json
+
+# Verify the active API key and inspect its owner, ceiling, roles, and publish paths:
+packrat whoami
+packrat whoami --json
 ```
 
 ---
@@ -40,6 +44,7 @@ packrat health --json
 
 | Command | Arguments & Required Flags | Behavior |
 | :--- | :--- | :--- |
+| `packrat whoami` | *(none)* | Verifies the active API key against `GET /api/whoami` and prints key name/prefix, owner, ceiling, roles, and writable repository paths. |
 | `packrat transaction start` | `[--out <file>]` | Opens a new 24-hour `open` transaction (`POST /transactions`) and prints its UUID. With `--out`, writes the full JSON receipt with exclusive mode `0600`. |
 | `packrat transaction status` | `<id> [--field id\|status\|expiresAt\|uploadUrl\|source\|files]` | Reads transaction state, accepted files, and `uploadUrl` (`GET /transactions/:id`). |
 | `packrat transaction update-metadata` | `<id> [--github-repo <url>] [--github-commit <sha>]` | Attaches or updates GitHub build provenance on an open transaction (`PATCH /transactions/:id/metadata`). |

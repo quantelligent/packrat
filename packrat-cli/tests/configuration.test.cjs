@@ -200,3 +200,57 @@ test("Maven settings optionally authenticate downloads and reject unsafe reposit
     assert.equal(refused.code, 2);
     assert.equal(fs.readFileSync(destination, "utf8"), xml);
 });
+
+test("whoami reports the active API key's owner, ceiling, roles, and publish paths without leaking the secret", async (t) => {
+    const fixture = new fixtures.CliFixture();
+    t.after(() => fixture.close());
+    let nextReport = {
+        key: {
+            id: "11111111-2222-3333-4444-555555555555",
+            name: "workstation-key",
+            prefix: "yd_abcd",
+            isReadOnly: false,
+            createdAt: "2026-12-17T00:00:00.000Z",
+            expiresAt: null,
+            lastUsedAt: null,
+        },
+        owner: {
+            userId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            username: "admin",
+            displayName: "Admin",
+            isServiceAccount: false,
+        },
+        permissions: {
+            roleNames: ["publish:all"],
+            isAdmin: false,
+            canPublish: true,
+            repositoryPaths: ["/"],
+        },
+    };
+    await fixture.listen((request, response) => {
+        assert.equal(request.url, "/api/whoami");
+        fixtures.CliFixture.reply(response, 200, nextReport);
+    });
+
+    const human = await fixture.run(["whoami"]);
+    assert.equal(human.code, 0, human.stderr);
+    assert.match(human.stdout, /Key: workstation-key \(yd_abcd\.\.\.\)/);
+    assert.match(human.stdout, /Ceiling: full owner permissions/);
+    assert.match(human.stdout, /Roles: publish:all/);
+    assert.match(human.stdout, /Can publish: yes \(all repositories \(\/\)\)/);
+    assert.doesNotMatch(human.stdout + human.stderr, new RegExp(fixture.uploadKey));
+
+    nextReport = {
+        ...nextReport,
+        key: {...nextReport.key, isReadOnly: true},
+        permissions: {...nextReport.permissions, isAdmin: false, canPublish: false, repositoryPaths: []},
+    };
+    const capped = await fixture.run(["whoami"]);
+    assert.equal(capped.code, 0, capped.stderr);
+    assert.match(capped.stdout, /Ceiling: read-only ceiling/);
+    assert.match(capped.stdout, /Can publish: no \(read \/ download only\)/);
+
+    const jsonResult = await fixture.run(["whoami", "--json"]);
+    assert.equal(jsonResult.code, 0, jsonResult.stderr);
+    assert.equal(JSON.parse(jsonResult.stdout).permissions.canPublish, false);
+});

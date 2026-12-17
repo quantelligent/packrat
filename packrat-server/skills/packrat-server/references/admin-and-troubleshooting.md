@@ -16,7 +16,7 @@ Administrators configure OpenID Connect providers on **Admin -> Authentication**
    - Supply a URL-safe provider name, display label, OIDC issuer URL (supporting `.well-known/openid-configuration`), client ID, client secret, and optional group claim path (for example `groups` or `realm_access.roles`).
    - Register the callback URL `<external-origin>/auth/oidc/<provider-name>/callback` in your identity provider (Authentik, Keycloak, Okta, Auth0, Entra ID).
 2. **Server-made publish roles & custom permission rules (`/admin/roles`)**:
-   - Built-in role `administrators` grants full server administration and publishing across every repository.
+   - Built-in role `administrators` (and custom `admin` rules) grant browser server administration only and **never** implicitly grant package publishing on API keys; assign a `publish:*` role or custom `publish` rule whenever an account needs to publish.
    - PackRat automatically maintains server-made repository publish roles: `publish:all` (`/`), `publish:maven:releases` (`/maven/releases`), `publish:npm:main` (`/npm/main`), `publish:nuget:main` (`/nuget/main`), `publish:pypi:main` (`/pypi/main`), `publish:oci:main` (`/oci/main`), `publish:artifacts:main` (`/artifacts/main`), plus `publish:maven:<repo>` for any additional Maven repositories.
    - Administrators can also create custom roles on `/admin/roles/new` and attach `publish` rules (scoped to `/`, `/<module>/<repo>`, or sub-paths such as `/oci/main/team` or `/nuget/main/demo.auth`) or `admin` rules on `/admin/roles/rules/new`, and map seen OIDC provider groups directly to any role.
 

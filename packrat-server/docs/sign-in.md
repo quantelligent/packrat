@@ -58,11 +58,12 @@ once and expire after ten minutes, so another server process can finish a login.
 run outside database transactions.
 
 Provider groups are mapped to PackRat roles on **Admin -> Roles** (`/admin/roles`). Administration comes from the
-`administrators` role (or a custom role with an `admin` grant rule). PackRat also maintains server-made repository
+`administrators` role (or a custom role with an `admin` grant rule), which governs browser administration only and does
+not grant package publishing. PackRat maintains separate server-made repository
 publish roles (`publish:all`, `publish:maven:releases`, `publish:npm:main`, `publish:oci:main`, etc.) and supports
-custom roles with sub-path `publish` rules on `/admin/roles/rules/new`. Directly assigned roles and latest-login
-mapped provider-group roles apply to both browser logins and API keys (unless an API key was minted with a read-only
-ceiling). Browser sessions never publish packages directly.
+custom roles with sub-path `publish` rules on `/admin/roles/rules/new`. Directly assigned publish roles and latest-login
+mapped provider-group publish roles apply to API keys unless the key has a read-only ceiling (the default for personal
+keys on `/account/keys/new`). Browser sessions never publish packages directly.
 
 Provider logout can end only PackRat's login, use the standard OIDC end-session endpoint, or use Auth0's logout URL.
 
@@ -78,7 +79,10 @@ Provider logout can end only PackRat's login, use the standard OIDC end-session 
 ## API keys & service accounts
 
 Signed-in users mint and revoke multiple named `yd_...` API keys on **Integrate -> API keys** (`/account/keys` and
-`/account/keys/new`), with an optional expiration in days and an optional **read-only ceiling**. Administrators can
+`/account/keys/new`), with an optional expiration in days and an optional **read-only ceiling**. Clicking any key on
+`/account/keys` (or `/account/keys/<key-id>`) shows its live effective permissions, role and OIDC group trace, ceiling
+behavior, and recent audited actions performed with that key; machine clients can inspect the same effective
+permissions via `GET /api/whoami` (`packrat whoami`). Administrators can
 create non-interactive service accounts (`service:<username>`) on `/admin/users/service-accounts/new`, assign them
 repository publish roles, and issue API keys for them on `/account/keys/new`. Secrets are revealed once and only their
 SHA-256 hashes are stored.

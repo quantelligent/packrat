@@ -54,6 +54,7 @@ export type AuditLogEntityFilter = {
         id: number;
     };
     actorType?: AuditActorType;
+    actorApiKeyId?: string;
     action?: string;
     resourceType?: string;
     statusCode?: number;
@@ -115,6 +116,9 @@ export class AuditLogEntity {
         }
         if (filter.actorType !== undefined) {
             conditions.push({actorType: filter.actorType});
+        }
+        if (filter.actorApiKeyId !== undefined) {
+            conditions.push({actorApiKeyId: filter.actorApiKeyId});
         }
         if (filter.action !== undefined) {
             conditions.push({action: filter.action});

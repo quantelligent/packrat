@@ -5,6 +5,7 @@ import type {EntityManager} from "@mikro-orm/sql";
 import {Validation} from "@/core/validation/validation";
 import {AuditLogEntity} from "@/core/audit/persistence/audit-log-entity";
 import type {AuditActorType, AuditAuthMethod, AuditLogDetails, AuditLogEntityFilter} from "@/core/audit/persistence/audit-log-entity";
+import {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
 import {UserRecord} from "@quantgebra/auth/UserRecord.js";
 
 // =====================================================================================================================
@@ -22,6 +23,8 @@ export type AuditLogJsonType = {
     actorUserId: string | null;
     // id of the API key that authenticated the action; null for other sign-in methods.
     actorApiKeyId: string | null;
+    // display label ("<name> (<prefix>…)") of the API key when the key record still exists.
+    actorApiKeyLabel: string | null;
     // whether the actor had administrator access when the action was recorded.
     isActorAdmin: boolean;
     // login name shown for the action's actor.
@@ -64,6 +67,8 @@ export type AuditLogFilterInput = {
     limit?: number;
     // user or service responsible for the recorded operation.
     actor?: AuditActorType | null;
+    // specific API key record ID to filter events by.
+    apiKeyId?: string | null;
     // name of the action recorded in the audit log.
     action?: string | null;
     // kind of resource affected, such as a Maven release or transaction.
@@ -115,11 +120,19 @@ export class AuditLog {
     }
 
     // -----------------------------------------------------------------------------------------------------------------
-    // the event as the monitoring page shows it, with its actor's login when known.
-    private static record(event: AuditLogEntity, logins: Map<string, string>): AuditLogJsonType {
+    // the event as the monitoring page shows it, with its actor's login and API key label when known.
+    private static record(
+        event: AuditLogEntity,
+        logins: Map<string, string>,
+        apiKeyLabels: Map<string, string>,
+    ): AuditLogJsonType {
         let actorLogin: string | null = null;
         if (event.actorUserId !== null) {
             actorLogin = logins.get(event.actorUserId) ?? null;
+        }
+        let actorApiKeyLabel: string | null = null;
+        if (event.actorApiKeyId !== null) {
+            actorApiKeyLabel = apiKeyLabels.get(event.actorApiKeyId) ?? null;
         }
         const result: AuditLogJsonType = {
             id: event.id,
@@ -128,6 +141,7 @@ export class AuditLog {
             actorType: event.actorType,
             actorUserId: event.actorUserId,
             actorApiKeyId: event.actorApiKeyId,
+            actorApiKeyLabel,
             isActorAdmin: event.isActorAdmin,
             actorLogin,
             authMethod: event.authMethod,
@@ -190,6 +204,7 @@ export class AuditLog {
         const result: AuditLogEntityFilter = {
             ...before,
             ...(filters.actor ? {actorType: filters.actor} : {}),
+            ...(filters.apiKeyId ? {actorApiKeyId: filters.apiKeyId} : {}),
             ...(filters.action ? {action: filters.action} : {}),
             ...(filters.resourceType ? {resourceType: filters.resourceType} : {}),
             ...(filters.statusCode != null ? {statusCode: filters.statusCode} : {}),
@@ -211,7 +226,16 @@ export class AuditLog {
         const actorIds: string[] = events.flatMap((event) => event.actorUserId !== null ? [event.actorUserId] : []);
         const actors: Map<string, UserRecord> = await UserRecord.listByIds(entityManager, actorIds);
         const logins: Map<string, string> = new Map([...actors].map(([id, user]) => [id, user.username]));
-        const items: AuditLogJsonType[] = events.slice(0, limit).map((event) => AuditLog.record(event, logins));
+        const hasApiKeyEvents: boolean = events.some((event) => event.actorApiKeyId !== null);
+        const apiKeyLabels: Map<string, string> = new Map();
+        if (hasApiKeyEvents) {
+            const allKeys: ApiKeyRecord[] = await ApiKeyRecord.listAll(entityManager);
+            for (const key of allKeys) {
+                apiKeyLabels.set(key.id, `${key.name} (${key.prefix}…)`);
+            }
+        }
+        const slicedEvents: AuditLogEntity[] = events.slice(0, limit);
+        const items: AuditLogJsonType[] = slicedEvents.map((event) => AuditLog.record(event, logins, apiKeyLabels));
         const hasMore: boolean = events.length > limit;
         const result: AuditLogPage = {
             items,

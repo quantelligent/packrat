@@ -540,18 +540,18 @@ export class PackageBrowserPage {
                         text: "Publish packages, push container images, or commit upload transactions (capped by read-only ceiling)",
                     });
                 }
-                else if (canAdmin) {
-                    lines.push({
-                        status: "ALLOW",
-                        cls: "success",
-                        text: `Publish packages and container images across all repositories (${ownerRoles || "administrators"})`,
-                    });
-                }
                 else if (canPublish) {
                     lines.push({
                         status: "ALLOW",
                         cls: "success",
                         text: `Publish packages and container images to ${ownerPaths} (${ownerRoles})`,
+                    });
+                }
+                else if (canAdmin) {
+                    lines.push({
+                        status: "BLOCK",
+                        cls: "failure",
+                        text: `Publish packages (${ownerLabel} holds administrative access only; assign a publish:* role to allow publishing)`,
                     });
                 }
                 else {
@@ -577,8 +577,24 @@ export class PackageBrowserPage {
             }
         };
 
-        for (const radio of form.querySelectorAll("input[type='radio']")) {
-            radio.addEventListener("change", syncCardsAndPreview);
+        let hasChosenCeilingManually = false;
+        for (const ceilingInput of form.querySelectorAll("input[name='ceiling']")) {
+            ceilingInput.addEventListener("change", () => {
+                hasChosenCeilingManually = true;
+                syncCardsAndPreview();
+            });
+        }
+        for (const ownerInput of form.querySelectorAll("input[name='userId'][type='radio']")) {
+            ownerInput.addEventListener("change", () => {
+                if (!hasChosenCeilingManually && ownerInput instanceof HTMLInputElement && ownerInput.checked) {
+                    const targetCeiling = ownerInput.dataset.isServiceAccount === "true" ? "full" : "readonly";
+                    const matchingCeiling = form.querySelector(`input[name='ceiling'][value='${targetCeiling}']`);
+                    if (matchingCeiling instanceof HTMLInputElement) {
+                        matchingCeiling.checked = true;
+                    }
+                }
+                syncCardsAndPreview();
+            });
         }
         syncCardsAndPreview();
     }

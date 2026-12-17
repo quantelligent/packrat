@@ -157,7 +157,7 @@ export class RuleService {
         if (roleName === RoleRecord.ADMINISTRATORS) {
             throw new AuthError(
                 "invalid_request",
-                `"${roleName}" is the built-in administrators role, which already grants full access without a rule.`,
+                `"${roleName}" is the built-in administrators role for server administration; assign a publish:* or custom role to grant publishing.`,
             );
         }
         if (role.isGenerated()) {

@@ -39,6 +39,7 @@
                                 data-owner-label="{{username}}"
                                 data-owner-roles="{{rolesSummary}}"
                                 data-owner-paths="{{publishPathsSummary}}"
+                                data-is-service-account="{{isServiceAccount}}"
                                 data-can-publish="{{canPublish}}"
                                 data-can-admin="{{canAdmin}}"
                                 {{#isSelected}}checked{{/isSelected}}
@@ -66,6 +67,7 @@
                     data-owner-label="{{username}}"
                     data-owner-roles="{{rolesSummary}}"
                     data-owner-paths="{{publishPathsSummary}}"
+                    data-is-service-account="{{isServiceAccount}}"
                     data-can-publish="{{canPublish}}"
                     data-can-admin="{{canAdmin}}"
                 >
@@ -87,16 +89,6 @@
                 <div class="form-field">
                     <label>Permission ceiling</label>
                     <div class="choice-cards">
-                        <label class="choice-card{{^isReadOnly}} selected{{/isReadOnly}}">
-                            <input type="radio" name="ceiling" value="full"{{^isReadOnly}} checked{{/isReadOnly}}>
-                            <span class="choice-card-title">
-                                <span>Full owner permissions</span>
-                                <span class="badge tag">all roles</span>
-                            </span>
-                            <span class="muted choice-card-desc">
-                                Inherits all direct and latest-login OIDC publish roles of the selected owner.
-                            </span>
-                        </label>
                         <label class="choice-card{{#isReadOnly}} selected{{/isReadOnly}}">
                             <input type="radio" name="ceiling" value="readonly"{{#isReadOnly}} checked{{/isReadOnly}}>
                             <span class="choice-card-title">
@@ -104,7 +96,17 @@
                                 <span class="badge info">downloads &amp; MCP only</span>
                             </span>
                             <span class="muted choice-card-desc">
-                                Caps this key to package downloads, skill sync, and read-only MCP &mdash; blocks all publishing.
+                                Recommended for personal workstation and agent keys &mdash; caps this key to downloads, skill sync, and read-only MCP.
+                            </span>
+                        </label>
+                        <label class="choice-card{{^isReadOnly}} selected{{/isReadOnly}}">
+                            <input type="radio" name="ceiling" value="full"{{^isReadOnly}} checked{{/isReadOnly}}>
+                            <span class="choice-card-title">
+                                <span>Full owner publish permissions</span>
+                                <span class="badge tag">publish roles</span>
+                            </span>
+                            <span class="muted choice-card-desc">
+                                Inherits explicit <code>publish:*</code> or custom publish rules assigned to the owner (<code>administrators</code> never grants publishing on keys).
                             </span>
                         </label>
                     </div>

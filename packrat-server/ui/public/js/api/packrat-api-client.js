@@ -36,6 +36,7 @@ import * as httpModule from "@/public/js/api/http-client.js";
  * @property {string | null | undefined} [cursor] - encoded position used to request the next page of records.
  * @property {string | number | null | undefined} [limit] - maximum number of records to return.
  * @property {string | null | undefined} [actor] - user or service responsible for the recorded operation.
+ * @property {string | null | undefined} [apiKeyId] - API key record ID to filter events by.
  * @property {string | null | undefined} [action] - name of the action recorded in the audit log.
  * @property {string | null | undefined} [resourceType] - kind of resource affected, such as a Maven release or transaction.
  * @property {string | number | null | undefined} [statusCode] - HTTP status reported for the request or action.
@@ -59,6 +60,7 @@ import * as httpModule from "@/public/js/api/http-client.js";
  * @property {AuditActorType} actorType - how the action's actor was authenticated or identified.
  * @property {string | null} actorUserId - internal account ID of the recorded actor, when known.
  * @property {string | null} actorApiKeyId - API-key record used for the action, when applicable.
+ * @property {string | null} [actorApiKeyLabel] - display label of the API key used for the action, when available.
  * @property {boolean} isActorAdmin - whether the actor had administrator access when the action was recorded.
  * @property {string | null} actorLogin - login name shown for the action's actor.
  * @property {AuditAuthMethod | null} authMethod - authentication method used for this request.
@@ -98,6 +100,7 @@ export class PackRatApiClient {
         actorType: z.enum(["session_user", "api_key_user", "system", "anonymous"]),
         actorUserId: z.string().nullable(),
         actorApiKeyId: z.string().nullable(),
+        actorApiKeyLabel: z.string().nullable().optional(),
         isActorAdmin: z.boolean(),
         actorLogin: z.string().nullable(),
         authMethod: z.enum(["session", "api_key", "none"]).nullable(),

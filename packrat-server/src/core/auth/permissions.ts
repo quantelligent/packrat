@@ -57,9 +57,6 @@ export class Permissions implements RolePolicy {
         const isAdmin: boolean = hasAdminRole || hasAdminGrant;
 
         const rawPaths: string[] = [];
-        if (isAdmin) {
-            rawPaths.push("/");
-        }
         for (const grant of grants) {
             if (grant.permission === "publish") {
                 rawPaths.push(grant.path ?? "/");
@@ -162,7 +159,7 @@ export class Permissions implements RolePolicy {
     }
 
     // -----------------------------------------------------------------------------------------------------------------
-    // resolve the actor for an API key, honoring the key's optional read-only ceiling.
+    // resolve the actor for an API key, honoring the key's optional read-only ceiling; API keys never exercise admin rights.
     public async actorOfApiKey(
         entityManager: EntityManager,
         owner: UserRecord,
@@ -171,13 +168,12 @@ export class Permissions implements RolePolicy {
         const roleNames: string[] = await RoleService.roleNamesOfUser(entityManager, owner);
         const access: ResolvedRoleAccess = await this.resolveRoleNames(entityManager, roleNames);
         const isReadOnly: boolean = apiKey.isReadOnly;
-        const effectiveAdmin: boolean = isReadOnly ? false : access.isAdmin;
         const effectivePaths: string[] = isReadOnly ? [] : access.repositoryPaths;
         const result: Actor = Actor.fromApiKey(
             owner,
             apiKey,
             access.roleNames,
-            effectiveAdmin,
+            false,
             effectivePaths,
         );
         return result;

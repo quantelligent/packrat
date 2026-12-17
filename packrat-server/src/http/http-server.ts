@@ -332,6 +332,7 @@ export class HttpServer {
         const isApiKeyOnlyPath: boolean =
             pathName === "/api/skills"
             || pathName === "/api/skills.tar.gz"
+            || pathName === "/api/whoami"
             || McpEndpoint.isMcpPath(pathName);
         const isLlmToolsBrowserPath: boolean = pathName === "/llm-tools" || pathName.startsWith("/llm-tools/");
         const isAccountBrowserPath: boolean =

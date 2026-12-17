@@ -86,10 +86,18 @@ export class MonitoringController {
     // read the log filters, request a page of audit records, and send the page as JSON.
     private async listLogs(req: Request, res: Response): Promise<void> {
         try {
+            let apiKeyId: string | null = null;
+            if (typeof req.query.apiKeyId === "string") {
+                const trimmedApiKeyId: string = req.query.apiKeyId.trim();
+                if (trimmedApiKeyId !== "") {
+                    apiKeyId = trimmedApiKeyId;
+                }
+            }
             const filters: AuditLogFilterInput = {
                 cursor: typeof req.query.cursor === "string" ? req.query.cursor : null,
                 limit: this.parseOptionalInt(req.query.limit) || 50,
                 actor: this.parseAuditActor(req.query.actor),
+                apiKeyId,
                 action: typeof req.query.action === "string" ? req.query.action : null,
                 resourceType: typeof req.query.resourceType === "string" ? req.query.resourceType : null,
                 statusCode: this.parseOptionalInt(req.query.statusCode),

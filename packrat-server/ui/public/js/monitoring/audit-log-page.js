@@ -190,6 +190,16 @@ class AuditLogPage {
                             const statusTone = this.#statusClass(item.statusCode);
                             /** @type {string} */
                             const statusLabel = item.statusCode ? String(item.statusCode) : "-";
+                            /** @type {string} */
+                            const apiKeyDisplay = item.actorApiKeyLabel || item.actorApiKeyId || "";
+                            /** @type {string} */
+                            const apiKeyRow = apiKeyDisplay
+                                ? `<div class="kv-row"><span class="kv-key">API key</span><span class="kv-val mono-small">${
+                                    item.actorApiKeyId
+                                        ? `<a href="/account/keys/${this.#escapeHtml(item.actorApiKeyId)}">${this.#escapeHtml(apiKeyDisplay)}</a>`
+                                        : this.#escapeHtml(apiKeyDisplay)
+                                }</span></div>`
+                                : "";
                             return `
                               <details class="monitoring-row">
                                 <summary>
@@ -203,6 +213,7 @@ class AuditLogPage {
                                   <div>
                                     <div class="kv-row"><span class="kv-key">Actor</span><span class="kv-val mono-small">${this.#escapeHtml(item.actorLogin || item.actorType)}</span></div>
                                     <div class="kv-row"><span class="kv-key">Auth method</span><span class="kv-val mono-small">${this.#escapeHtml(item.authMethod || "-")}</span></div>
+                                    ${apiKeyRow}
                                     <div class="kv-row"><span class="kv-key">HTTP path</span><span class="kv-val mono-small">${this.#escapeHtml(item.path || "-")}</span></div>
                                     <div class="kv-row"><span class="kv-key">Resource</span><span class="kv-val mono-small">${this.#escapeHtml(item.resourceType || "-")} ${this.#escapeHtml(item.resourceId || "")}</span></div>
                                   </div>

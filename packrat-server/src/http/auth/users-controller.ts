@@ -94,6 +94,7 @@ type EffectiveRoleTraceView = {
 // =====================================================================================================================
 // summary of an API key acting as the inspected user or service account.
 type UserKeySummaryView = {
+    id: string;
     name: string;
     prefix: string;
     isReadOnly: boolean;
@@ -778,7 +779,7 @@ export class UsersController {
                 let grantsSummary: string = "no permission rules";
                 const roleInfo: RoleView | undefined = roleByName.get(roleName);
                 if (roleName === RoleRecord.ADMINISTRATORS) {
-                    grantsSummary = "admin + publish on all repositories (/)";
+                    grantsSummary = "server administration (browser UI only; does not grant publishing)";
                 }
                 else if (roleInfo?.isGenerated === true) {
                     grantsSummary = roleInfo.description;
@@ -823,6 +824,7 @@ export class UsersController {
                 effectiveRoles,
                 hasEffectiveRoles: effectiveRoles.length > 0,
                 keys: userKeys.map((key) => ({
+                    id: key.id,
                     name: key.name,
                     prefix: key.prefix,
                     isReadOnly: key.isReadOnly,
