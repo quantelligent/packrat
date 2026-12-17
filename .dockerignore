@@ -1,0 +1,11 @@
+# keep local dependencies, build output, runtime data and editor files out of the image's build context.
+**/node_modules
+**/dist
+.git
+.idea
+tmp
+docker/data
+packrat-server/blobs
+packrat-server/oci
+packrat-server/packrat.db*
+**/.env*

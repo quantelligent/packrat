@@ -1,0 +1,154 @@
+<div class="page-head">
+    <div>
+        <h1>Create an API key</h1>
+        <p class="subtitle">
+            Configure who the key acts as, its lifetime, and its permission ceiling&mdash;and verify the exact
+            capabilities it grants on the right.
+        </p>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+
+<div class="workbench-grid">
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Key configuration</h2>
+            <span class="mono-small muted">SHA-256 hashed at rest</span>
+        </div>
+        <div class="panel-body">
+            <form method="post" action="/account/keys" class="form-stack" data-key-workbench autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+                <div class="form-field">
+                    <label for="key-name">What is this key for?</label>
+                    <input id="key-name" name="name" value="{{name}}" required autofocus maxlength="64" placeholder="e.g. workstation-mcp, github-actions-maven">
+                    <div class="form-hint">1 to 64 characters. Shown in the inventory so you know where each key lives.</div>
+                </div>
+
+                {{#isAdministrator}}
+                <div class="form-field">
+                    <label>Acts as</label>
+                    <div class="choice-cards">
+                        {{#owners}}
+                        <label class="choice-card{{#isSelected}} selected{{/isSelected}}">
+                            <input
+                                type="radio"
+                                name="userId"
+                                value="{{id}}"
+                                data-owner-label="{{username}}"
+                                data-owner-roles="{{rolesSummary}}"
+                                data-owner-paths="{{publishPathsSummary}}"
+                                data-can-publish="{{canPublish}}"
+                                data-can-admin="{{canAdmin}}"
+                                {{#isSelected}}checked{{/isSelected}}
+                            >
+                            <span class="choice-card-title">
+                                <span>{{displayName}}</span>
+                                <span class="badge tag">{{kindBadge}}</span>
+                            </span>
+                            <span class="muted mono-small">{{rolesSummary}}</span>
+                        </label>
+                        {{/owners}}
+                    </div>
+                    <div class="form-hint">
+                        Need a dedicated CI or bot identity?
+                        <a href="/admin/users/service-accounts/new">Create a service account &rarr;</a>
+                    </div>
+                </div>
+                {{/isAdministrator}}
+                {{^isAdministrator}}
+                {{#owners}}
+                <input
+                    type="hidden"
+                    name="userId"
+                    value="{{id}}"
+                    data-owner-label="{{username}}"
+                    data-owner-roles="{{rolesSummary}}"
+                    data-owner-paths="{{publishPathsSummary}}"
+                    data-can-publish="{{canPublish}}"
+                    data-can-admin="{{canAdmin}}"
+                >
+                {{/owners}}
+                {{/isAdministrator}}
+
+                <div class="form-field">
+                    <label for="key-expires">Lifetime (days until expiration)</label>
+                    <div class="pill-group">
+                        <button type="button" class="option-pill" data-expiry-days="30">30 days</button>
+                        <button type="button" class="option-pill active" data-expiry-days="90">90 days</button>
+                        <button type="button" class="option-pill" data-expiry-days="365">1 year</button>
+                        <button type="button" class="option-pill" data-expiry-days="">Never expires</button>
+                    </div>
+                    <input id="key-expires" name="expiresInDays" type="number" min="1" max="3650" value="{{expiresInDaysText}}" placeholder="Leave empty for no expiration">
+                    <div class="form-hint">1 to 3650 days, or empty for a key that never expires.</div>
+                </div>
+
+                <div class="form-field">
+                    <label>Permission ceiling</label>
+                    <div class="choice-cards">
+                        <label class="choice-card{{^isReadOnly}} selected{{/isReadOnly}}">
+                            <input type="radio" name="ceiling" value="full"{{^isReadOnly}} checked{{/isReadOnly}}>
+                            <span class="choice-card-title">
+                                <span>Full owner permissions</span>
+                                <span class="badge tag">all roles</span>
+                            </span>
+                            <span class="muted choice-card-desc">
+                                Inherits all direct and latest-login OIDC publish roles of the selected owner.
+                            </span>
+                        </label>
+                        <label class="choice-card{{#isReadOnly}} selected{{/isReadOnly}}">
+                            <input type="radio" name="ceiling" value="readonly"{{#isReadOnly}} checked{{/isReadOnly}}>
+                            <span class="choice-card-title">
+                                <span>Read-only ceiling</span>
+                                <span class="badge info">downloads &amp; MCP only</span>
+                            </span>
+                            <span class="muted choice-card-desc">
+                                Caps this key to package downloads, skill sync, and read-only MCP &mdash; blocks all publishing.
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="primary">Make a key</button>
+                    <a class="button" href="/account/keys">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Live effective permissions preview</h2>
+            <span class="badge success" data-key-preview-badge>effective scope</span>
+        </div>
+        <div class="panel-body">
+            <p class="muted workbench-intro">
+                Evaluated dynamically on every package, CLI, and MCP request against current RBAC grants and OIDC group mappings:
+            </p>
+
+            <div class="perm-check-list" data-key-preview-list>
+                <div class="perm-line">
+                    <span class="badge success">ALLOW</span>
+                    <span>Consume and download packages across Maven, npm, NuGet, PyPI, Generic, and Containers</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge success">ALLOW</span>
+                    <span>Download version-matched skills (<code>/api/skills.tar.gz</code>) and call read-only MCP tools (<code>/mcp</code>)</span>
+                </div>
+            </div>
+
+            <h3 class="workbench-subheading">Workstation usage preview</h3>
+            <pre># ~/.config/packrat/credentials.env (mode 600)
+PACKRAT_API_KEY=yd_&lt;shown-once-after-creation&gt;
+
+# Download skills matching this server
+(
+  . ~/.config/packrat/credentials.env
+  curl -fsSL -H "Authorization: Bearer $PACKRAT_API_KEY" \
+    {{address}}/api/skills.tar.gz
+) | tar -xz -C ~/.agents/skills</pre>
+        </div>
+    </section>
+</div>

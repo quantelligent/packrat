@@ -1,0 +1,94 @@
+<div class="page-head">
+    <div>
+        <h1>Your account</h1>
+        <p class="subtitle">Your identity, effective RBAC role resolution, and authentication settings.</p>
+    </div>
+    <div class="page-actions">
+        <a class="button" href="/llm-tools">LLM tools &amp; MCP</a>
+        <a class="button primary" href="/account/keys">Manage API keys</a>
+    </div>
+</div>
+
+<div class="workbench-grid">
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Profile &amp; effective access</h2>
+            <span class="badge tag">{{providerName}}</span>
+        </div>
+        <div class="panel-body">
+            <dl class="facts">
+                <dt>Name</dt><dd>{{displayName}}</dd>
+                <dt>User name</dt><dd>{{username}}</dd>
+                {{#email}}<dt>Email</dt><dd>{{.}}</dd>{{/email}}
+                <dt>Logged in with</dt><dd>{{providerName}}</dd>
+                <dt>Effective roles</dt>
+                <dd>
+                    {{#roleNames}}<span class="badge tag">{{.}}</span> {{/roleNames}}
+                    {{^hasRoles}}<span class="muted">none (read / download access)</span>{{/hasRoles}}
+                </dd>
+            </dl>
+
+            {{#hasTraces}}
+            <h3 class="workbench-subheading">How your roles are granted</h3>
+            <div class="perm-check-list">
+                {{#traces}}
+                <div class="trace-chain">
+                    {{#isOidc}}
+                    <span class="badge tag">{{sourceLabel}}</span>
+                    <span class="trace-arrow">&rarr;</span>
+                    <span>group <code>{{groupName}}</code></span>
+                    {{/isOidc}}
+                    {{^isOidc}}
+                    <span class="badge tag">{{sourceLabel}}</span>
+                    {{/isOidc}}
+                    <span class="trace-arrow">&rarr;</span>
+                    {{#isUnmapped}}
+                    <span class="badge running">unmapped (grants no publish roles)</span>
+                    {{/isUnmapped}}
+                    {{^isUnmapped}}
+                    {{#mappedRoleNames}}<span class="badge success">{{.}}</span>{{/mappedRoleNames}}
+                    {{/isUnmapped}}
+                </div>
+                {{/traces}}
+            </div>
+            {{/hasTraces}}
+        </div>
+    </section>
+
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>{{#canChangePassword}}Change your password{{/canChangePassword}}{{^canChangePassword}}External identity provider{{/canChangePassword}}</h2>
+        </div>
+        <div class="panel-body">
+            {{#canChangePassword}}
+            {{#error}}<p class="package-error">{{.}}</p>{{/error}}
+            {{#isChanged}}<p class="inline-note">The password was changed. Your other logins have ended.</p>{{/isChanged}}
+            <form method="post" action="/account/password" class="form-stack">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                <div class="form-field">
+                    <label for="pw-current">Present password</label>
+                    <input id="pw-current" type="password" name="current" autocomplete="current-password" required>
+                </div>
+                <div class="form-field">
+                    <label for="pw-new">New password (at least 12 characters)</label>
+                    <input id="pw-new" type="password" name="password" autocomplete="new-password" minlength="12" required>
+                </div>
+                <div class="form-field">
+                    <label for="pw-confirm">New password again</label>
+                    <input id="pw-confirm" type="password" name="confirm" autocomplete="new-password" minlength="12" required>
+                </div>
+                <div class="form-actions">
+                    <button class="primary">Change the password</button>
+                </div>
+            </form>
+            {{/canChangePassword}}
+            {{^canChangePassword}}
+            <p class="muted">
+                Your password is kept by {{providerName}}, not by this server. Personal API keys created on
+                <a href="/account/keys">API keys</a> automatically inherit the mapped roles of your latest
+                {{providerName}} login alongside any direct server roles.
+            </p>
+            {{/canChangePassword}}
+        </div>
+    </section>
+</div>

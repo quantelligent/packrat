@@ -1,0 +1,2 @@
+/* compatibility path; package pages now share one stylesheet. */
+@import url("/package-pages.css");

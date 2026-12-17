@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>{{{groupId}}}</groupId>
+  <artifactId>{{{artifactId}}}</artifactId>
+  <versioning>
+    <latest>{{{latest}}}</latest>
+    <release>{{{latest}}}</release>
+    <versions>
+{{#versions}}
+      <version>{{{.}}}</version>
+{{/versions}}
+    </versions>
+    <lastUpdated>{{{lastUpdated}}}</lastUpdated>
+  </versioning>
+</metadata>

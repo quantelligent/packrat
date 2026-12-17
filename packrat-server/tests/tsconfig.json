@@ -1,0 +1,10 @@
+{
+  // editor-facing config so the TypeScript language service checks tests against rootDir ".."
+  // instead of the build config's rootDir "src"; npm run check still uses ../tsconfig.tests.json
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true
+  },
+  "include": ["./**/*.ts", "../src/http/types/**/*.d.ts"]
+}

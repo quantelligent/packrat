@@ -1,0 +1,87 @@
+<div class="page-head">
+    <div>
+        <h1>Python packages</h1>
+        <p class="subtitle">Private wheels and source distributions served over the PEP 503 simple index.</p>
+    </div>
+    <div class="page-actions">
+        <a class="button small" href="/pypi-ui/how-to-use">How to publish and install</a>
+    </div>
+</div>
+
+<div class="connection-bar">
+    <div class="connection-bar-top">
+        <div class="connection-endpoint">
+            <span class="connection-label">Simple Index</span>
+            <code>{{simpleIndexUrl}}</code>
+            <button class="button small" type="button" data-copy-text="{{simpleIndexUrl}}">Copy URL</button>
+        </div>
+        <div class="connection-help">
+            <span>Install or publish via Twine using an <a href="/account/keys">API key</a></span>
+        </div>
+    </div>
+    <details class="setup-drawer">
+        <summary>Client setup (pip.conf / pip install) &#9662;</summary>
+        <div class="setup-drawer-body">
+            <div class="install-box" style="margin-bottom:0;">
+                <div class="install-box-main">
+                    <div class="install-box-caption">pip install with private index</div>
+                    <pre id="pypi-index-setup">{{pipSetupSnippet}}</pre>
+                </div>
+                <button class="install-copy-btn" type="button" data-copy="pypi-index-setup">Copy</button>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div class="list-toolbar">
+    <form class="toolbar-search" method="get" action="/pypi-ui">
+        <input id="package-search" name="q" type="search" value="{{query}}" placeholder="Filter Python package name or summary..." aria-label="Find a package">
+        <button class="button primary" type="submit">Search</button>
+        {{#hasQuery}}<a class="button" href="/pypi-ui">Clear</a>{{/hasQuery}}
+    </form>
+    <div class="toolbar-meta">
+        <span><strong>{{packageCount}}</strong> {{packageWord}}</span>
+        <div class="segmented" aria-label="Sort packages">
+            {{#sortOptions}}
+            <a href="{{url}}"{{#isActive}} class="active"{{/isActive}}>{{label}}</a>
+            {{/sortOptions}}
+        </div>
+    </div>
+</div>
+
+{{#packages.length}}
+<div class="table-surface">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Package &amp; Summary</th>
+                <th>Latest</th>
+                <th>Updated</th>
+                <th>Uploaded By</th>
+                <th class="cell-right">Downloads</th>
+                <th class="cell-right">Install</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#packages}}
+            <tr>
+                <td>
+                    <a class="pkg-link" href="{{url}}">{{name}}</a>
+                    {{#summary}}<div class="pkg-summary-line">{{summary}}</div>{{/summary}}
+                </td>
+                <td class="nowrap-cell"><span class="badge">{{latest}}</span></td>
+                <td class="mono-small nowrap-cell">{{updated}}</td>
+                <td class="mono-small">{{uploadedBy}}</td>
+                <td class="cell-right mono-small"><strong>{{downloadCount}}</strong></td>
+                <td class="cell-right">
+                    <button class="button small" type="button" data-copy-text="{{installCommand}}">Copy pip install</button>
+                </td>
+            </tr>
+            {{/packages}}
+        </tbody>
+    </table>
+</div>
+{{/packages.length}}
+{{^packages.length}}
+<p class="package-empty">No packages found. Publish a wheel or source archive with Twine to get started.</p>
+{{/packages.length}}

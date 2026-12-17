@@ -1,0 +1,20 @@
+<div class="package-heading">
+    <div>
+        <h1>{{label}} repositories</h1>
+        <p class="subtitle">Configured package repositories available under {{label}}.</p>
+    </div>
+</div>
+<div class="package-grid">
+    {{#entries}}
+    <article class="package-card">
+        <span class="package-icon icon-{{icon}}" aria-hidden="true"></span>
+        <div class="package-main">
+            <h3><a href="{{url}}">{{name}}</a>{{#kind}} <span class="badge">{{kind}}</span>{{/kind}}</h3>
+        </div>
+        <div class="package-stats">
+            <a class="button small" href="{{url}}">Browse &rarr;</a>
+        </div>
+    </article>
+    {{/entries}}
+</div>
+{{{createForm}}}

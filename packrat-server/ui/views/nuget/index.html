@@ -1,0 +1,85 @@
+<div class="page-head">
+    <div>
+        <h1>NuGet packages</h1>
+        <p class="subtitle">Private .NET libraries served over the NuGet v3 feed protocol.</p>
+    </div>
+</div>
+
+<div class="connection-bar">
+    <div class="connection-bar-top">
+        <div class="connection-endpoint">
+            <span class="connection-label">v3 Service Index</span>
+            <code>{{serviceIndexUrl}}</code>
+            <button class="button small" type="button" data-copy-text="{{serviceIndexUrl}}">Copy URL</button>
+        </div>
+        <div class="connection-help">
+            <span>Restore or push packages using an <a href="/account/keys">API key</a></span>
+        </div>
+    </div>
+    <details class="setup-drawer">
+        <summary>Client setup (dotnet nuget add source) &#9662;</summary>
+        <div class="setup-drawer-body">
+            <div class="install-box" style="margin-bottom:0;">
+                <div class="install-box-main">
+                    <div class="install-box-caption">.NET CLI Source Registration</div>
+                    <pre id="nuget-source-setup">{{sourceSetupCommand}}</pre>
+                </div>
+                <button class="install-copy-btn" type="button" data-copy="nuget-source-setup">Copy</button>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div class="list-toolbar">
+    <form class="toolbar-search" method="get" action="/nuget-ui">
+        <input id="search" name="q" type="search" value="{{query}}" placeholder="Filter package ID, description, or tag..." aria-label="Find a package">
+        <button class="button primary" type="submit">Search</button>
+        {{#hasQuery}}<a class="button" href="/nuget-ui">Clear</a>{{/hasQuery}}
+    </form>
+    <div class="toolbar-meta">
+        <span><strong>{{packageCount}}</strong> {{packageWord}}</span>
+        <div class="segmented" aria-label="Sort packages">
+            {{#sortOptions}}
+            <a href="{{url}}"{{#isActive}} class="active"{{/isActive}}>{{label}}</a>
+            {{/sortOptions}}
+        </div>
+    </div>
+</div>
+
+{{#packages.length}}
+<div class="table-surface">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Package &amp; Description</th>
+                <th>Latest</th>
+                <th>Updated</th>
+                <th>Authors</th>
+                <th class="cell-right">Downloads</th>
+                <th class="cell-right">Install</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#packages}}
+            <tr>
+                <td>
+                    <a class="pkg-link" href="{{url}}">{{id}}</a>
+                    {{#description}}<div class="pkg-summary-line">{{description}}</div>{{/description}}
+                    {{#hasTags}}<div class="package-tags">{{#tags}}<span class="tag">{{.}}</span>{{/tags}}</div>{{/hasTags}}
+                </td>
+                <td class="nowrap-cell"><span class="badge">{{latest}}</span></td>
+                <td class="mono-small nowrap-cell">{{updated}}</td>
+                <td class="mono-small">{{#authors}}{{authors}}{{/authors}}{{^authors}}&mdash;{{/authors}}</td>
+                <td class="cell-right mono-small"><strong>{{downloadCount}}</strong></td>
+                <td class="cell-right">
+                    <button class="button small" type="button" data-copy-text="{{installCommand}}">Copy dotnet add</button>
+                </td>
+            </tr>
+            {{/packages}}
+        </tbody>
+    </table>
+</div>
+{{/packages.length}}
+{{^packages.length}}
+<p class="package-empty">No packages found. Push a <code>.nupkg</code> archive with the NuGet client to get started.</p>
+{{/packages.length}}

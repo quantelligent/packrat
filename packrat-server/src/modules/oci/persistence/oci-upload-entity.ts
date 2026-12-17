@@ -1,0 +1,104 @@
+// one resumable OCI blob upload; bytes are in a temporary file named by this record's id.
+import * as crypto from "node:crypto";
+import {EntitySchema} from "@mikro-orm/core";
+import type {EntityManager} from "@mikro-orm/sql";
+
+// =====================================================================================================================
+export class OciUploadEntity {
+
+    // =================================================================================================================
+    // CLASS
+    // =================================================================================================================
+    private static readonly LIFETIME_MS: number = 24 * 60 * 60 * 1000;
+
+    // -----------------------------------------------------------------------------------------------------------------
+    static create(entityManager: EntityManager, repositoryName: string, now: Date = new Date()): OciUploadEntity {
+        const result: OciUploadEntity = new OciUploadEntity(
+            repositoryName,
+            now,
+            new Date(now.getTime() + OciUploadEntity.LIFETIME_MS),
+        );
+        entityManager.persist(result);
+        return result;
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    static async findByIdAndRepository(
+        entityManager: EntityManager,
+        id: string,
+        repositoryName: string,
+    ): Promise<OciUploadEntity | null> {
+        const result: OciUploadEntity | null = await entityManager.findOne(OciUploadEntity, {id, repositoryName});
+        return result;
+    }
+
+    // =================================================================================================================
+    // INSTANCE
+    // =================================================================================================================
+    // generated upload id sent as Docker-Upload-UUID.
+    readonly id: string;
+    // slash-separated OCI repository receiving the blob.
+    readonly repositoryName: string;
+    // bytes currently in the upload's temporary file.
+    size: number;
+    // when the upload began.
+    readonly createdAt: Date;
+    // when the upload last received bytes.
+    updatedAt: Date;
+    // after this time the upload may no longer be used.
+    readonly expiresAt: Date;
+
+    // -----------------------------------------------------------------------------------------------------------------
+    constructor(repositoryName: string, createdAt: Date, expiresAt: Date) {
+        this.id = crypto.randomUUID();
+        this.repositoryName = repositoryName;
+        this.size = 0;
+        this.createdAt = createdAt;
+        this.updatedAt = createdAt;
+        this.expiresAt = expiresAt;
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    isExpired(at: Date): boolean {
+        const result: boolean = at.getTime() >= this.expiresAt.getTime();
+        return result;
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    recordAppend(byteCount: number, at: Date = new Date()): void {
+        this.size += byteCount;
+        this.updatedAt = at;
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    delete(entityManager: EntityManager): void {
+        entityManager.remove(this);
+    }
+}
+
+// =====================================================================================================================
+export const OciUploadEntitySchema: EntitySchema<OciUploadEntity> = new EntitySchema<OciUploadEntity>({
+    class: OciUploadEntity,
+    tableName: "oci_uploads",
+    properties: {
+        id: {
+            type: "string",
+            primary: true,
+        },
+        repositoryName: {
+            type: "string",
+        },
+        size: {
+            type: "integer",
+        },
+        createdAt: {
+            type: "Date",
+        },
+        updatedAt: {
+            type: "Date",
+        },
+        expiresAt: {
+            type: "Date",
+        },
+    },
+});

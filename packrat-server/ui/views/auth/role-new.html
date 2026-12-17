@@ -1,0 +1,62 @@
+<div class="page-head">
+    <div>
+        <h1>Add a role</h1>
+        <p class="subtitle">
+            Create a reusable role to group publish scopes or package prefixes across repositories, then map OIDC groups
+            or assign users and service accounts to it.
+        </p>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+
+<div class="workbench-grid">
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Role definition</h2>
+        </div>
+        <div class="panel-body">
+            <form method="post" action="/admin/roles" class="form-stack" autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+                <div class="form-field">
+                    <label for="role-name">Role name</label>
+                    <input id="role-name" name="name" value="{{name}}" required autofocus pattern="[A-Za-z0-9._:\-]+" maxlength="64" placeholder="release-engineers">
+                    <div class="form-hint">Letters, digits, dots, underscores, colons, and dashes. The prefix <code>publish:</code> is reserved for server-made repository roles.</div>
+                </div>
+
+                <div class="form-field">
+                    <label for="role-description">Description</label>
+                    <input id="role-description" name="description" value="{{description}}" placeholder="CI pipelines and engineers publishing internal libraries">
+                </div>
+
+                <div class="form-actions">
+                    <button class="primary">Add the role</button>
+                    <a class="button" href="/admin/roles">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>When do you need a custom role?</h2>
+        </div>
+        <div class="panel-body">
+            <div class="perm-check-list">
+                <div class="perm-line">
+                    <span class="badge tag">Auto</span>
+                    <span>PackRat already maintains <strong>{{generatedRoleCount}}</strong> server-made roles (<code>publish:all</code> and <code>publish:&lt;module&gt;:&lt;repository&gt;</code>) that you can assign immediately without writing rules.</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge info">Custom</span>
+                    <span>Create a custom role (for example <code>backend-ci</code> or <code>team-oci</code>) when one role needs publish rules across multiple repositories or narrowed to a package/image prefix such as <code>/oci/main/team</code>.</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge success">Next</span>
+                    <span>After adding the role, click <strong>+ Rule</strong> next to it on Roles to attach <code>publish</code> or <code>admin</code> grants.</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>

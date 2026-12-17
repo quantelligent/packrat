@@ -1,0 +1,134 @@
+<div class="page-head">
+    <div>
+        <h1>Overview</h1>
+        <p class="subtitle">{{totalPackages}} published {{packageWord}} across {{repositoryCount}} active {{repositoryWord}}.</p>
+    </div>
+    <div class="page-actions">
+        {{#isAdmin}}<a class="button" href="/admin/users">Users &amp; service accounts</a>{{/isAdmin}}
+        <a class="button primary" href="/account/keys">API keys</a>
+    </div>
+</div>
+
+<form class="overview-search-bar" method="get" action="/">
+    <input type="search" name="q" value="{{query}}" placeholder="Search coordinates, package names, OCI repositories, or descriptions across all modules...">
+    <button class="button primary" type="submit">Search packages</button>
+    {{#hasQuery}}<a class="button" href="/">Clear</a>{{/hasQuery}}
+</form>
+
+{{#hasQuery}}
+<div class="section-bar">
+    <h2>Search results for &ldquo;{{query}}&rdquo;</h2>
+    <span class="package-muted">{{matchCount}} matching {{matchWord}}</span>
+</div>
+{{#hasMatches}}
+<div class="table-surface">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Package</th>
+                <th>Repository</th>
+                <th>Latest</th>
+                <th>Updated</th>
+                <th>Provenance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#matches}}
+            <tr>
+                <td>
+                    <a class="pkg-link" href="{{url}}">{{name}}</a>
+                    {{#summary}}<div class="pkg-summary-line">{{summary}}</div>{{/summary}}
+                </td>
+                <td class="nowrap-cell"><span class="badge tag">{{mountLabel}}</span></td>
+                <td class="nowrap-cell"><span class="badge">{{version}}</span></td>
+                <td class="mono-small nowrap-cell">{{publishedDate}}</td>
+                <td class="mono-small">{{#shortCommit}}<code>{{shortCommit}}</code>{{/shortCommit}}{{#hasCommitAndActor}} &middot; {{/hasCommitAndActor}}{{#publishedBy}}{{publishedBy}}{{/publishedBy}}</td>
+            </tr>
+            {{/matches}}
+        </tbody>
+    </table>
+</div>
+{{/hasMatches}}
+{{^hasMatches}}
+<p class="package-empty">No packages matched &ldquo;{{query}}&rdquo; across any enabled repository.</p>
+{{/hasMatches}}
+{{/hasQuery}}
+
+{{^hasQuery}}
+<div class="overview-columns">
+    <section>
+        <div class="section-bar">
+            <h2>Active Repositories &amp; Endpoints</h2>
+            <span class="package-muted">{{repositoryCount}} {{repositoryWord}}</span>
+        </div>
+        {{#hasRepositories}}
+        <div class="table-surface">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Repository</th>
+                        <th>Client Endpoint</th>
+                        <th class="cell-right">Pkgs</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#repositories}}
+                    <tr>
+                        <td><a href="{{browseUrl}}"><strong>{{label}}</strong></a></td>
+                        <td><code>{{endpointPath}}</code></td>
+                        <td class="cell-right mono-small">{{packageCount}}</td>
+                        <td class="cell-right">
+                            <button class="button small" type="button" data-copy-text="{{fullEndpointUrl}}">Copy URL</button>
+                        </td>
+                    </tr>
+                    {{/repositories}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasRepositories}}
+        {{^hasRepositories}}
+        <p class="package-empty">No package modules are enabled on this server.</p>
+        {{/hasRepositories}}
+    </section>
+
+    <section>
+        <div class="section-bar">
+            <h2>Recently Published</h2>
+            {{#isAdmin}}<a href="/monitoring" class="mono-small">Audit log &rarr;</a>{{/isAdmin}}
+        </div>
+        {{#hasRecentPackages}}
+        <div class="table-surface">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Package</th>
+                        <th>Version</th>
+                        <th class="cell-right">Published</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#recentPackages}}
+                    <tr>
+                        <td>
+                            <a class="pkg-link" href="{{url}}">{{name}}</a>
+                            <div class="pkg-summary-line">
+                                <span class="badge tag">{{mountLabel}}</span>
+                                {{#shortCommit}} &middot; commit <code>{{shortCommit}}</code>{{/shortCommit}}
+                                {{#publishedBy}} &middot; by <code>{{publishedBy}}</code>{{/publishedBy}}
+                            </div>
+                        </td>
+                        <td class="nowrap-cell"><span class="badge">{{version}}</span></td>
+                        <td class="cell-right mono-small">{{publishedDate}}</td>
+                    </tr>
+                    {{/recentPackages}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasRecentPackages}}
+        {{^hasRecentPackages}}
+        <p class="package-empty">No packages have been published yet. Select a repository on the left to view client setup and upload commands.</p>
+        {{/hasRecentPackages}}
+    </section>
+</div>
+{{/hasQuery}}

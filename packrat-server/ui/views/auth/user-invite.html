@@ -1,0 +1,106 @@
+<div class="page-head">
+    <div>
+        <h1>Invite local user</h1>
+        <p class="subtitle">
+            Create a local server account and generate a one-time invitation link where the person sets their own
+            password.
+        </p>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+
+<div class="workbench-grid">
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Account details &amp; initial roles</h2>
+        </div>
+        <div class="panel-body">
+            <form method="post" action="/admin/users/invite" class="form-stack" autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="invite-username">User name (or email address)</label>
+                        <input id="invite-username" name="username" value="{{username}}" required autofocus pattern="[A-Za-z0-9][A-Za-z0-9._+@-]+" placeholder="alex@example.com">
+                        <div class="form-hint">2&ndash;254 lowercase letters, digits, and <code>. _ - + @</code>.</div>
+                    </div>
+                    <div class="form-field">
+                        <label for="invite-display-name">Display name</label>
+                        <input id="invite-display-name" name="displayName" value="{{displayName}}" placeholder="Alex Rivera">
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label>Initial roles</label>
+                    <div class="role-picker-group">
+                        <div class="role-picker-head">
+                            <span>Custom &amp; built-in roles</span>
+                            <input type="search" data-filter-roles="invite-custom-roles" placeholder="Filter roles...">
+                        </div>
+                        <div class="role-picker-list" id="invite-custom-roles">
+                            {{#customRoles}}
+                            <label class="role-check-item" data-role-item>
+                                <input type="checkbox" name="roleNames" value="{{name}}"{{#isChecked}} checked{{/isChecked}}>
+                                <div>
+                                    <code>{{name}}</code>
+                                    {{#description}}<div class="muted form-hint">{{description}}</div>{{/description}}
+                                </div>
+                            </label>
+                            {{/customRoles}}
+                        </div>
+                    </div>
+                </div>
+
+                {{#hasGeneratedRoles}}
+                <div class="form-field">
+                    <div class="role-picker-group">
+                        <div class="role-picker-head">
+                            <span>Roles made by the server (repository publish scopes)</span>
+                            <input type="search" data-filter-roles="invite-generated-roles" placeholder="Filter publish roles...">
+                        </div>
+                        <div class="role-picker-list" id="invite-generated-roles">
+                            {{#generatedRoles}}
+                            <label class="role-check-item" data-role-item>
+                                <input type="checkbox" name="roleNames" value="{{name}}"{{#isChecked}} checked{{/isChecked}}>
+                                <div>
+                                    <code>{{name}}</code>
+                                    {{#description}}<div class="muted form-hint">{{description}}</div>{{/description}}
+                                </div>
+                            </label>
+                            {{/generatedRoles}}
+                        </div>
+                    </div>
+                </div>
+                {{/hasGeneratedRoles}}
+
+                <div class="form-actions">
+                    <button class="primary">Make an invitation link</button>
+                    <a class="button" href="/admin/users">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Local vs. OIDC accounts</h2>
+        </div>
+        <div class="panel-body">
+            <div class="perm-check-list">
+                <div class="perm-line">
+                    <span class="badge info">SSO</span>
+                    <span>People signing in through an OIDC provider do <strong>not</strong> need to be invited &mdash; their accounts are provisioned automatically on first login and receive roles through OIDC group mappings.</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge tag">Local</span>
+                    <span>Use local accounts for break-glass administrators or deployments without an external OIDC provider.</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge success">Link</span>
+                    <span>The generated <code>/invite/&lt;token&gt;</code> URL works once to choose a password (minimum 12 characters) and is never stored in plain text.</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>

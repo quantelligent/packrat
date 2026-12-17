@@ -1,0 +1,38 @@
+<div class="page-head">
+    <div>
+        <h1>Publish and install Python packages</h1>
+        <div class="subtitle">Transactional uploads with Twine and private installs with pip.</div>
+    </div>
+</div>
+<section class="panel">
+    <div class="panel-header">
+        <h2>Publish with Twine</h2>
+        <button class="small" type="button" data-copy="pypi-upload">Copy commands</button>
+    </div>
+    <div class="panel-body">
+        <p>Build one project/version, start a transaction, upload to its returned URL, then commit:</p>
+        <pre id="pypi-upload">{{uploadCommand}}</pre>
+        <p>When curl or Twine asks for a password, paste a PackRat API key whose owner (such as a CI service account) holds the <code>publish:pypi:main</code> or <code>publish:all</code> role. Manage personal and service-account keys on <a href="/account/keys">API keys</a>. The transaction ID selects your upload; the key proves who you are. In CI, provide the key through <code>TWINE_PASSWORD</code> and set <code>TWINE_USERNAME</code> to <code>__token__</code>.</p>
+        <p>Every committed publish records the acting user or service account (<code>service:&lt;slug&gt;</code>) in PackRat's catalog history and audit log.</p>
+    </div>
+</section>
+<section class="panel">
+    <div class="panel-header">
+        <h2>Install with pip</h2>
+    </div>
+    <div class="panel-body">
+        <p>Open a package and copy its install command. Paste your own PackRat API key when pip asks for a password.</p>
+        <p>This first version hosts private packages. It does not fetch public dependencies. Install those separately from your approved source, or publish them here too.</p>
+    </div>
+</section>
+<section class="panel">
+    <div class="panel-header">
+        <h2>Files and versions</h2>
+    </div>
+    <div class="panel-body">
+        <p>PackRat accepts <code>.whl</code> wheels and <code>.tar.gz</code> source archives up to 64 MiB. Python code is never run by the server.</p>
+        <p>Uploads remain private until you explicitly commit the transaction. A release may receive more platform wheels later. An identical retry is accepted; changing a published filename's bytes is rejected.</p>
+        <p>Use Python versions such as <code>1.4.0.dev12</code>, <code>1.4.0rc1</code>, and <code>1.4.0</code>. This repository has one channel.</p>
+        <p>Owners and signed-in administrators can withdraw a release with a reason. Files remain available for exact version pins.</p>
+    </div>
+</section>

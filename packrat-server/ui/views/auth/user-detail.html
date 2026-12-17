@@ -1,0 +1,179 @@
+<div class="page-head">
+    <div>
+        <h1>
+            {{displayName}}
+            {{#isDisabled}}<span class="badge failure">disabled</span>{{/isDisabled}}
+            {{#isServiceAccount}}<span class="badge tag">service account</span>{{/isServiceAccount}}
+            {{#isLocal}}<span class="badge tag">local</span>{{/isLocal}}
+            {{#isOidc}}<span class="badge info">{{#providerName}}{{.}}{{/providerName}}{{^providerName}}OIDC{{/providerName}}</span>{{/isOidc}}
+        </h1>
+        <p class="subtitle">
+            User name <code>{{username}}</code> &middot; Email {{email}} &middot; Issuer <code>{{issuer}}</code>
+        </p>
+    </div>
+    <div class="page-actions">
+        {{#canIssueKeyForUser}}
+        <a class="button primary" href="/account/keys/new?userId={{id}}">+ Issue API key</a>
+        {{/canIssueKeyForUser}}
+        <a class="button" href="/admin/users">Back to Users</a>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+{{#notice}}<p class="inline-note">{{.}}</p>{{/notice}}
+
+<div class="workbench-grid">
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Direct role assignments</h2>
+            <span class="muted mono-small">Safe checkboxes &mdash; no Ctrl/Cmd click required</span>
+        </div>
+        <div class="panel-body">
+            <p class="muted workbench-intro">
+                {{#isOidc}}
+                Roles mapped from OIDC groups apply automatically on every sign-in. Any roles checked below are granted
+                <strong>in addition</strong> to OIDC group mappings.
+                {{/isOidc}}
+                {{^isOidc}}
+                Select every PackRat role that this account should hold directly. Changes take effect immediately on
+                active sessions and API keys.
+                {{/isOidc}}
+            </p>
+
+            <form method="post" action="/admin/users/{{id}}/roles" class="form-stack">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+                <div class="role-picker-group">
+                    <div class="role-picker-head">
+                        <span>Custom &amp; built-in roles</span>
+                        <input type="search" data-filter-roles="custom-role-list" placeholder="Filter roles...">
+                    </div>
+                    <div class="role-picker-list" id="custom-role-list">
+                        {{#customRoles}}
+                        <label class="role-check-item" data-role-item>
+                            <input type="checkbox" name="roleNames" value="{{name}}"{{#isChecked}} checked{{/isChecked}}>
+                            <div>
+                                <div>
+                                    <code>{{name}}</code>
+                                    {{#isViaOidc}}<span class="badge info">already granted via OIDC</span>{{/isViaOidc}}
+                                </div>
+                                {{#description}}<div class="muted form-hint">{{description}}</div>{{/description}}
+                            </div>
+                        </label>
+                        {{/customRoles}}
+                    </div>
+                </div>
+
+                {{#hasGeneratedRoles}}
+                <div class="role-picker-group">
+                    <div class="role-picker-head">
+                        <span>Roles made by the server (repository publish scopes)</span>
+                        <input type="search" data-filter-roles="generated-role-list" placeholder="Filter publish roles...">
+                    </div>
+                    <div class="role-picker-list" id="generated-role-list">
+                        {{#generatedRoles}}
+                        <label class="role-check-item" data-role-item>
+                            <input type="checkbox" name="roleNames" value="{{name}}"{{#isChecked}} checked{{/isChecked}}>
+                            <div>
+                                <div>
+                                    <code>{{name}}</code>
+                                    {{#isViaOidc}}<span class="badge info">already granted via OIDC</span>{{/isViaOidc}}
+                                </div>
+                                {{#description}}<div class="muted form-hint">{{description}}</div>{{/description}}
+                            </div>
+                        </label>
+                        {{/generatedRoles}}
+                    </div>
+                </div>
+                {{/hasGeneratedRoles}}
+
+                <div class="form-actions">
+                    <button class="primary">Save direct roles</button>
+                    <a class="button" href="/admin/users">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="workbench-stack">
+        <section class="panel workbench-panel">
+            <div class="panel-header">
+                <h2>Effective access trace</h2>
+            </div>
+            <div class="panel-body">
+                {{#isOidc}}
+                <div class="meta-label">Latest OIDC provider groups</div>
+                {{#hasOidcGroups}}
+                <div class="perm-check-list trace-block">
+                    {{#oidcGroups}}
+                    <div class="trace-chain">
+                        <code>{{groupName}}</code>
+                        <span class="trace-arrow">&rarr;</span>
+                        {{#isMapped}}
+                            {{#mappedRoles}}<span class="badge info">{{.}}</span>{{/mappedRoles}}
+                        {{/isMapped}}
+                        {{^isMapped}}
+                            <span class="badge running">unmapped</span>
+                            <a class="trace-map-link" href="/admin/roles#group-inbox">Map on Roles &rarr;</a>
+                        {{/isMapped}}
+                    </div>
+                    {{/oidcGroups}}
+                </div>
+                {{/hasOidcGroups}}
+                {{^hasOidcGroups}}
+                <p class="muted">No groups recorded from the provider yet.</p>
+                {{/hasOidcGroups}}
+                {{/isOidc}}
+
+                <div class="meta-label">Resolved PackRat roles &amp; permissions</div>
+                {{#hasEffectiveRoles}}
+                <div class="perm-check-list">
+                    {{#effectiveRoles}}
+                    <div class="trace-chain">
+                        <code>{{roleName}}</code>
+                        <span class="badge tag">{{sourceLabel}}</span>
+                        <span class="trace-arrow">&rarr;</span>
+                        <span class="muted">{{grantsSummary}}</span>
+                    </div>
+                    {{/effectiveRoles}}
+                </div>
+                {{/hasEffectiveRoles}}
+                {{^hasEffectiveRoles}}
+                <p class="muted">
+                    This account currently holds <strong>no publish or admin roles</strong>; it can browse and download
+                    packages, sync skills, and call read-only MCP tools, and cannot publish or administer the server.
+                </p>
+                {{/hasEffectiveRoles}}
+            </div>
+        </section>
+
+        <section class="panel workbench-panel">
+            <div class="panel-header">
+                <h2>API keys acting as {{username}}</h2>
+                {{#canIssueKeyForUser}}
+                <a class="button small" href="/account/keys/new?userId={{id}}">+ Issue key</a>
+                {{/canIssueKeyForUser}}
+            </div>
+            <div class="panel-body">
+                {{#hasKeys}}
+                <div class="perm-check-list">
+                    {{#keys}}
+                    <div class="perm-line perm-line-between">
+                        <div>
+                            <strong>{{name}}</strong> <code>{{prefix}}&hellip;</code>
+                            {{#isReadOnly}}<span class="badge info">read-only ceiling</span>{{/isReadOnly}}
+                        </div>
+                        <span class="muted mono-small">
+                            {{#lastUsed}}used <time data-local datetime="{{iso}}">{{display}}</time>{{/lastUsed}}{{^lastUsed}}never used{{/lastUsed}}
+                        </span>
+                    </div>
+                    {{/keys}}
+                </div>
+                {{/hasKeys}}
+                {{^hasKeys}}
+                <p class="muted">No API keys are currently issued for this account.</p>
+                {{/hasKeys}}
+            </div>
+        </section>
+    </aside>
+</div>

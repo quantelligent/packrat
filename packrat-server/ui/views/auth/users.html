@@ -1,0 +1,124 @@
+<div class="page-head">
+    <div>
+        <h1>Users</h1>
+        <p class="subtitle">
+            OIDC single sign-on accounts, local break-glass accounts, and non-interactive service accounts, showing both
+            OIDC-derived and directly assigned roles.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="button" href="/admin/users/service-accounts/new">+ New service account</a>
+        <a class="button primary" href="/admin/users/invite">+ Invite local user</a>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+{{#notice}}<p class="inline-note">{{.}}</p>{{/notice}}
+
+{{#link}}
+<div class="minted-banner">
+    <div class="minted-banner-head">
+        <div>
+            <span class="badge success">One-time link</span>
+            <strong class="minted-banner-title">Give this link to {{linkFor}}:</strong>
+            <span class="muted">Works once and expires at {{expiresAt}}. Never shown again.</span>
+        </div>
+    </div>
+    <div class="copy-box copy-box-full">
+        <code>{{url}}</code>
+        <button type="button" class="button small primary" data-copy-text="{{url}}">Copy link</button>
+    </div>
+</div>
+{{/link}}
+
+<div class="filter-bar" data-filter-table="users-table">
+    <label class="filter-grow">Search
+        <input type="search" data-filter-query placeholder="Name, username, provider, or role...">
+    </label>
+    <label>Account type
+        <select data-filter-attr="kind">
+            <option value="">all accounts</option>
+            <option value="oidc">OIDC SSO</option>
+            <option value="local">local accounts</option>
+            <option value="service">service accounts</option>
+        </select>
+    </label>
+    <label>Status
+        <select data-filter-attr="status">
+            <option value="">any</option>
+            <option value="active">active</option>
+            <option value="disabled">disabled</option>
+        </select>
+    </label>
+</div>
+
+<div class="table-wrap">
+    <table id="users-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Logs in with</th>
+                <th>Effective roles</th>
+                <th>API keys</th>
+                <th>Last login</th>
+                <th class="cell-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#users}}
+            <tr data-kind="{{kindAttr}}" data-status="{{statusAttr}}">
+                <td>
+                    <a class="row-title" href="/admin/users/{{id}}/roles">{{displayName}} <span class="muted">{{username}}</span></a>
+                    {{#isDisabled}}<span class="badge failure">disabled</span>{{/isDisabled}}
+                    {{#isServiceAccount}}<span class="badge tag">service account</span>{{/isServiceAccount}}
+                    {{^isServiceAccount}}
+                        {{^hasPassword}}
+                            {{#isLocal}}<span class="badge running">waiting for password</span>{{/isLocal}}
+                        {{/hasPassword}}
+                    {{/isServiceAccount}}
+                </td>
+                <td>
+                    {{#isServiceAccount}}<span class="muted">nothing: only API keys</span>{{/isServiceAccount}}
+                    {{^isServiceAccount}}
+                        {{#isLocal}}<span class="badge tag">local</span>{{/isLocal}}
+                        {{^isLocal}}
+                            {{#providerName}}<span class="badge info">{{providerName}}</span> {{/providerName}}<span class="muted">{{issuer}}</span>
+                        {{/isLocal}}
+                    {{/isServiceAccount}}
+                </td>
+                <td>
+                    {{#oidcRoleNames}}<span class="badge info">{{.}} (OIDC)</span> {{/oidcRoleNames}}
+                    {{#directRoleNames}}<span class="badge tag">{{.}}</span> {{/directRoleNames}}
+                    {{#hasUnmappedGroups}}
+                        <a class="badge running" href="/admin/roles#group-inbox">{{unmappedGroupCount}} unmapped group(s)</a>
+                    {{/hasUnmappedGroups}}
+                    {{^hasAnyRoles}}{{^hasUnmappedGroups}}<span class="muted">no publish roles</span>{{/hasUnmappedGroups}}{{/hasAnyRoles}}
+                </td>
+                <td><span class="muted">{{keyCount}}</span></td>
+                <td>{{#lastLogin}}<time data-local datetime="{{iso}}">{{display}}</time>{{/lastLogin}}{{^lastLogin}}<span class="muted">never</span>{{/lastLogin}}</td>
+                <td class="cell-right">
+                    <a class="button small" href="/admin/users/{{id}}/roles">Roles &amp; trace</a>
+                    {{#isServiceAccount}}
+                    <a class="button small" href="/account/keys/new?userId={{id}}">Issue key</a>
+                    {{/isServiceAccount}}
+                    {{#isLocal}}{{^isServiceAccount}}
+                    <form method="post" action="/admin/users/{{id}}/reset" class="inline">
+                        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                        <button class="small">New password link</button>
+                    </form>
+                    {{/isServiceAccount}}{{/isLocal}}
+                    <form
+                        method="post"
+                        action="/admin/users/{{id}}/{{#isDisabled}}enable{{/isDisabled}}{{^isDisabled}}disable{{/isDisabled}}"
+                        class="inline"
+                    >
+                        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                        {{#isDisabled}}<button class="small">Enable</button>{{/isDisabled}}
+                        {{^isDisabled}}<button class="small danger" data-confirm="Confirm disable">Disable</button>{{/isDisabled}}
+                    </form>
+                </td>
+            </tr>
+            {{/users}}
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,248 @@
+<div class="page-head">
+    <div>
+        <h1>LLM tools</h1>
+        <p class="subtitle">
+            Agent skills and the Model Context Protocol (MCP) endpoint shipped with this PackRat server.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="button" href="/account/keys">Manage API keys</a>
+        <a class="button primary" href="/llm-tools/skills.tar.gz">Download skills (.tar.gz)</a>
+    </div>
+</div>
+
+<div class="llm-hero-card">
+    <div class="llm-hero-badges">
+        <span class="badge">Skills + MCP</span>
+        <span class="badge success">Version-matched to this server</span>
+    </div>
+    <p class="llm-hero-note">
+        <strong>Agent skills</strong> teach coding agents (Claude Code, Antigravity, Kimi Code) how to configure native
+        package clients (Maven, npm, NuGet, PyPI, OCI, Generic Artifacts), drive transactional CI publishes with the
+        <code>packrat</code> CLI, and administer or troubleshoot a PackRat server. <strong>The MCP endpoint</strong>
+        gives any MCP client live, read-only tools against this running server to search repositories and packages,
+        inspect versions, files, SHA-256 checksums, dependencies, download counts, and GitHub build provenance, or
+        examine publish transactions.
+    </p>
+    <div class="llm-meta-strip">
+        <div>
+            <div class="llm-meta-label">Shipped skills</div>
+            <div class="llm-meta-value mono">{{skillCount}} {{skillWord}}</div>
+        </div>
+        <div>
+            <div class="llm-meta-label">Skills archive API</div>
+            <div class="llm-meta-value mono-small">{{address}}/api/skills.tar.gz</div>
+        </div>
+        <div>
+            <div class="llm-meta-label">MCP endpoint</div>
+            <div class="llm-meta-value mono-small">{{mcpUrl}}</div>
+        </div>
+        <div>
+            <div class="llm-meta-label">Authentication</div>
+            <div class="llm-meta-value mono-small">~/.config/packrat/credentials.env (<a href="/account/keys">API keys</a>)</div>
+        </div>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Store your API key once in ~/.config/packrat/credentials.env</h2>
+        <a class="button small" href="/account/keys/new">+ New API key</a>
+    </div>
+    <div class="panel-body">
+        <p class="note llm-panel-intro">
+            Keeping <code>PACKRAT_API_KEY</code> in an owner-only file lets you copy and run the skill-install, MCP, and
+            <code>packrat</code> CLI commands below directly without editing placeholders or putting secrets into your
+            shell history:
+        </p>
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">One-time workstation setup (replace yd_… with your read-only API key)</div>
+                <pre id="llm-snippet-credentials">{{credentialsFileSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-credentials">Copy</button>
+        </div>
+    </div>
+</section>
+
+<div class="section-head">
+    <h2>1. Agent skills</h2>
+    <span class="badge tag">{{skillCount}} {{skillWord}}</span>
+</div>
+<p class="note">
+    Skills are plain Markdown runbooks (<code>SKILL.md</code> plus progressive-disclosure <code>references/</code>)
+    stored on your workstation. Only each skill's short description sits in the model's prompt until you ask about
+    PackRat. Downloading them from this server guarantees the endpoints, CLI flags, and MCP tool docs match the build
+    this server runs.
+</p>
+
+<div class="skill-card-list">
+    {{#skills}}
+    <article class="skill-card">
+        <div class="skill-card-icon-col">
+            <span class="skill-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </span>
+            <span class="skill-card-pill">SKILL</span>
+        </div>
+        <div class="skill-card-body">
+            <div class="skill-card-title">
+                <span class="mono-strong">{{name}}</span>
+                <span class="badge tag">{{fileCount}} {{fileWord}}</span>
+            </div>
+            <p class="skill-card-desc">{{description}}</p>
+            <div class="skill-card-files">
+                {{#archiveFiles}}<code>{{.}}</code>{{/archiveFiles}}
+            </div>
+        </div>
+    </article>
+    {{/skills}}
+    {{^hasSkills}}
+    <div class="empty-card"><p>No skills are packaged on this server.</p></div>
+    {{/hasSkills}}
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Install and symlink skills globally</h2>
+        <a class="button small" href="/llm-tools/skills.tar.gz">Download {{archiveFileName}}</a>
+    </div>
+    <div class="panel-body">
+        <p class="note llm-panel-intro">
+            Unpack the skills into <code>~/.agents/skills</code>—either straight from the API or after clicking
+            <strong>Download skills (.tar.gz)</strong> above—then link them into Claude Code, Antigravity, and Kimi Code
+            with the commands below:
+        </p>
+
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Option A — Download and unpack with curl (re-run anytime after server upgrades)</div>
+                <pre id="llm-snippet-curl">{{curlInstallSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-curl">Copy</button>
+        </div>
+
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Option B — Unpack the browser download</div>
+                <pre id="llm-snippet-tar">{{tarExtractSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-tar">Copy</button>
+        </div>
+
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Symlink into Claude Code, Antigravity, and Kimi Code</div>
+                <pre id="llm-snippet-symlink">{{symlinkSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-symlink">Copy</button>
+        </div>
+    </div>
+</section>
+
+<div class="section-head">
+    <h2>2. Streamable HTTP MCP server</h2>
+    <span class="badge tag">{{mcpToolCount}} {{mcpToolWord}}</span>
+</div>
+<p class="note">
+    This server hosts a stateless, read-only <strong>Streamable HTTP</strong> MCP endpoint at <code>{{mcpUrl}}</code>.
+    Upgrading PackRat upgrades its MCP tools automatically. Authenticate with a personal API key (recommended with the
+    <strong>read-only ceiling</strong>) created on <a href="/account/keys">API keys</a>, so connected coding agents can
+    inspect repositories, package versions, checksums, dependencies, and build provenance without publishing permissions.
+</p>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Connect your MCP client</h2>
+        <a class="button small" href="/account/keys">Manage API keys</a>
+    </div>
+    <div class="panel-body">
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Claude Code — CLI one-liner</div>
+                <pre id="llm-snippet-claude-cli">{{claudeCliSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-claude-cli">Copy</button>
+        </div>
+
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Claude Code — ~/.claude.json or .mcp.json</div>
+                <pre id="llm-snippet-claude-json">{{claudeJsonSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-claude-json">Copy</button>
+        </div>
+
+        <p class="note llm-panel-intro">
+            For Kimi Code, export <code>PACKRAT_API_KEY</code> from <code>~/.config/packrat/credentials.env</code> in
+            your shell profile (or before starting <code>kimi</code>). Its configuration refers to that environment
+            variable instead of storing the token in <code>mcp.json</code>.
+        </p>
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Kimi Code — Load PACKRAT_API_KEY from ~/.config/packrat/credentials.env</div>
+                <pre id="llm-snippet-kimi-env">{{kimiEnvSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-kimi-env">Copy</button>
+        </div>
+
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Kimi Code — ~/.kimi-code/mcp.json (run /mcp in Kimi Code to verify)</div>
+                <pre id="llm-snippet-kimi-json">{{kimiJsonSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-kimi-json">Copy</button>
+        </div>
+
+        <div class="install-box llm-snippet-box">
+            <div class="install-box-main">
+                <div class="install-box-caption">Antigravity — ~/.gemini/config/mcp_config.json</div>
+                <pre id="llm-snippet-antigravity-json">{{streamableHttpJsonSnippet}}</pre>
+            </div>
+            <button type="button" class="install-copy-btn" data-copy="llm-snippet-antigravity-json">Copy</button>
+        </div>
+    </div>
+</section>
+
+<div class="section-head">
+    <h2>MCP tools exposed by this server</h2>
+    <span class="badge tag">{{mcpToolCount}} {{mcpToolWord}}</span>
+</div>
+
+<div class="list-toolbar" data-filter-table="mcp-tools-table">
+    <div class="toolbar-search">
+        <input type="search" data-filter-query placeholder="Filter by tool name or description..." aria-label="Filter MCP tools">
+    </div>
+    <div class="toolbar-meta">
+        <span>All tools are read-only and safe for personal API keys</span>
+    </div>
+</div>
+
+<div class="table-surface">
+    <table id="mcp-tools-table" class="data-table">
+        <thead>
+            <tr>
+                <th>Tool</th>
+                <th>Mode</th>
+                <th>Credential</th>
+                <th>What it does</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#mcpTools}}
+            <tr>
+                <td class="nowrap-cell"><code>{{name}}</code></td>
+                <td class="nowrap-cell">
+                    {{#isReadOnly}}<span class="badge tag">read-only</span>{{/isReadOnly}}
+                    {{^isReadOnly}}<span class="badge running">write</span>{{/isReadOnly}}
+                </td>
+                <td class="mono-small nowrap-cell">{{permissionLabel}}</td>
+                <td>{{description}}</td>
+            </tr>
+            {{/mcpTools}}
+        </tbody>
+    </table>
+</div>

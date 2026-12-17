@@ -1,0 +1,131 @@
+<div class="page-head">
+    <div>
+        <h1>Authentication</h1>
+        <p class="subtitle">
+            OIDC single sign-on providers, local break-glass accounts, and administrative lockout protection. Changes
+            take effect immediately.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="button" href="/admin/roles">Roles &amp; group mappings</a>
+        <a class="button primary" href="{{basePath}}/providers/new">Add a provider</a>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+{{#notice}}<p class="inline-note">{{.}}</p>{{/notice}}
+
+<div class="coverage-strip">
+    <div class="coverage-left">
+        <span class="status-dot{{#isSingleAdminPath}} warn{{/isSingleAdminPath}}"></span>
+        <div>
+            <strong>Admin access coverage</strong> &mdash;
+            {{activeLocalAdminCount}} active local account(s) in <code>administrators</code>{{#hasOidcAdminMappings}}, plus {{oidcAdminMappingCount}} OIDC group mapping(s) ({{#oidcAdminMappings}}<code>{{providerName}}:{{providerGroup}}</code> &rarr; <code>{{roleName}}</code> {{/oidcAdminMappings}}){{/hasOidcAdminMappings}}.
+            <div class="muted">
+                Break-glass recovery on the server host: <code>packrat-auth reset-link &lt;username&gt;</code> ({{localAccountCount}} active local account(s) total).
+            </div>
+        </div>
+    </div>
+    <a class="button small" href="/admin/users">Manage accounts &rarr;</a>
+</div>
+
+<section class="admin-section">
+    <div class="section-head">
+        <h2>OIDC identity providers</h2>
+    </div>
+    <p class="muted">
+        Connect Authentik, Keycloak, Auth0, Microsoft Entra ID, or any OpenID Connect provider using Authorization Code
+        + PKCE. Register <code>{{address}}/auth/oidc/&lt;name&gt;/callback</code> as the Redirect URI.
+    </p>
+
+    {{#providers}}
+    <div class="panel">
+        <div class="panel-header">
+            <div class="provider-card-title">
+                <h2><a href="{{basePath}}/providers/{{name}}/edit">{{label}}</a></h2>
+                <code>{{name}}</code>
+                {{#isSecretPresent}}<span class="badge success">secret stored</span>{{/isSecretPresent}}
+                {{^isSecretPresent}}<span class="badge failure">missing secret</span>{{/isSecretPresent}}
+            </div>
+            <div class="page-actions">
+                <a class="button small" href="{{basePath}}/providers/{{name}}/edit">Edit</a>
+                <form method="post" action="{{basePath}}/providers/{{name}}/delete" class="inline">
+                    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                    <button class="small danger" data-confirm="Confirm remove">Remove</button>
+                </form>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="llm-meta-strip provider-meta-strip">
+                <div>
+                    <div class="llm-meta-label">Issuer URL</div>
+                    <div class="llm-meta-value"><code>{{issuer}}</code></div>
+                </div>
+                <div>
+                    <div class="llm-meta-label">Client ID &amp; scopes</div>
+                    <div class="llm-meta-value"><code>{{clientId}}</code><div class="muted mono-small">{{scopes}}</div></div>
+                </div>
+                <div>
+                    <div class="llm-meta-label">Registered callback URI</div>
+                    <div class="copy-box">
+                        <code>{{callbackUrl}}</code>
+                        <button type="button" class="button small" data-copy-text="{{callbackUrl}}">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{/providers}}
+
+    {{^hasProviders}}
+    <div class="panel">
+        <div class="panel-body">
+            <p class="muted">No OIDC provider configured. People sign in with local accounts of this server.</p>
+        </div>
+    </div>
+    {{/hasProviders}}
+</section>
+
+<section class="admin-section">
+    <div class="section-head">
+        <h2>Active permission rules</h2>
+        <div class="page-actions">
+            <a class="button small" href="/admin/roles">Manage roles &amp; group mappings</a>
+            <a class="button small primary" href="/admin/roles/rules/new">Add permission rule</a>
+        </div>
+    </div>
+    <p class="muted">
+        Rules grant permissions (<code>publish</code>, <code>admin</code>) to custom PackRat roles. Server-made
+        <code>publish:*</code> roles and OIDC group mappings are managed on the <a href="/admin/roles">Roles</a> page.
+    </p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Grants</th>
+                    <th class="cell-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>administrators</code></td>
+                    <td><div>admin, publish on all repositories (/)</div><div class="muted">built in, and cannot be changed</div></td>
+                    <td></td>
+                </tr>
+                {{#rules}}
+                <tr>
+                    <td><code>{{roleName}}</code></td>
+                    <td>{{#grants}}<div>{{.}}</div>{{/grants}}</td>
+                    <td class="cell-right">
+                        <form method="post" action="/admin/roles/rules/{{index}}/delete" class="inline">
+                            <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                            <button class="small danger" data-confirm="Confirm remove">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {{/rules}}
+            </tbody>
+        </table>
+    </div>
+</section>

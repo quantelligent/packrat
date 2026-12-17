@@ -1,0 +1,163 @@
+<div class="page-head" style="margin-bottom:6px;">
+    <div>
+        <h1>
+            <span class="mono">{{coordinate}}</span>
+            <code class="pkg-version">{{version}}</code>
+            {{#build}}<span class="badge badge-snapshot">build {{displayId}}</span>{{/build}}
+            {{#isLatest}}<span class="badge success">latest</span>{{/isLatest}}
+            <span class="badge tag">{{packaging}}{{#sizeChip}} &middot; {{sizeChip}}{{/sizeChip}}</span>
+        </h1>
+        {{#summary}}<p class="subtitle">{{summary}}</p>{{/summary}}
+    </div>
+    <div class="page-actions">
+        <label for="maven-version-picker" class="mono-small" style="color:var(--muted); font-weight:600;">Version</label>
+        <select id="maven-version-picker" class="mono" data-version-select>
+            {{#versions}}
+            <option value="{{url}}"{{#isCurrent}} selected{{/isCurrent}}>{{version}}{{#isLatest}} (latest){{/isLatest}}</option>
+            {{/versions}}
+        </select>
+    </div>
+</div>
+
+<div class="provenance-bar">
+    <span>Published <strong>{{published}}</strong> by <strong>{{createdBy}}</strong></span>
+    {{#commitUrl}}<span>Commit <a href="{{commitUrl}}" class="mono-small">{{shortCommitSha}}</a></span>{{/commitUrl}}
+    {{^commitUrl}}{{#commitSha}}<span>Commit <code>{{commitSha}}</code></span>{{/commitSha}}{{/commitUrl}}
+    {{#licenseText}}<span>License <strong>{{licenseText}}</strong></span>{{/licenseText}}
+    <span>Downloads <strong>{{versionDownloads}}</strong> this version (<strong>{{totalDownloads}}</strong> total)</span>
+</div>
+
+{{#notice}}<p class="notice" role="status">{{notice}}</p>{{/notice}}
+{{#error}}<p class="package-warning" role="alert">{{error}}</p>{{/error}}
+
+<div class="install-box">
+    <div class="install-box-main">
+        <div class="install-box-caption">Add to pom.xml &mdash; /maven/{{repositoryName}}</div>
+        <pre id="maven-install">{{dependency}}</pre>
+    </div>
+    <button class="install-copy-btn" type="button" data-copy="maven-install">Copy</button>
+</div>
+
+<div class="detail-layout">
+    <div>
+        <div class="pkg-tabs">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-files"{{#isFilesDefault}} checked{{/isFilesDefault}}>
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-dependencies">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-versions">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-about"{{#isAboutDefault}} checked{{/isAboutDefault}}>
+            <div class="tabs">
+                <label for="pkg-tab-files">Files &amp; Checksums <span class="tab-count">{{fileCount}}</span></label>
+                <label for="pkg-tab-dependencies">Dependencies <span class="tab-count">{{dependencyCount}}</span></label>
+                <label for="pkg-tab-versions">Versions <span class="tab-count">{{versionCount}}</span></label>
+                <label for="pkg-tab-about">README</label>
+            </div>
+            <div class="tab-panel tab-files">
+                <div class="table-surface">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>File</th>
+                                <th>Size</th>
+                                <th>Checksum Sidecars</th>
+                                <th class="cell-right">Downloads</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#files}}
+                            <tr>
+                                <td><a class="pkg-link" href="{{url}}">{{fileName}}</a></td>
+                                <td class="mono-small nowrap-cell">{{sizeText}}</td>
+                                <td class="nowrap-cell">
+                                    {{#hasChecksums}}{{#checksums}}<a class="badge tag" href="{{url}}">{{algorithm}}</a> {{/checksums}}{{/hasChecksums}}
+                                    {{^hasChecksums}}<span class="package-muted">&mdash;</span>{{/hasChecksums}}
+                                </td>
+                                <td class="cell-right mono-small">{{downloadCount}}</td>
+                            </tr>
+                            {{/files}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-panel tab-dependencies">
+                {{#hasDependencies}}
+                <div class="table-surface">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Coordinate</th><th>Version</th><th>Scope</th></tr>
+                        </thead>
+                        <tbody>
+                            {{#dependencies}}
+                            <tr>
+                                <td class="mono-strong">{{id}}</td>
+                                <td class="mono-small">{{version}}</td>
+                                <td>{{#scope}}<span class="badge tag">{{scope}}</span>{{/scope}}</td>
+                            </tr>
+                            {{/dependencies}}
+                        </tbody>
+                    </table>
+                </div>
+                {{/hasDependencies}}
+                {{^hasDependencies}}<p class="package-empty">This release declares no dependencies.</p>{{/hasDependencies}}
+            </div>
+            <div class="tab-panel tab-versions">
+                <div class="table-wrap">
+                    <table class="versions-table">
+                        <thead>
+                            <tr><th>Version</th><th>Downloads</th><th></th><th>Published</th><th>By</th></tr>
+                        </thead>
+                        <tbody>
+                            {{#versions}}
+                            <tr{{#isCurrent}} class="current"{{/isCurrent}}>
+                                <td><a href="{{url}}"><strong>{{version}}</strong></a>{{#isLatest}} <span class="badge success">latest</span>{{/isLatest}}</td>
+                                <td class="mono-small">{{downloadCount}}</td>
+                                <td class="dl-cell"><div class="dl-bar"><div style="width: {{barWidth}}%;"></div></div></td>
+                                <td class="mono-small">{{published}}</td>
+                                <td class="mono-small">{{createdBy}}</td>
+                            </tr>
+                            {{/versions}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-panel tab-about">
+                <div class="card readme">
+                    {{#aboutHtml}}{{{aboutHtml}}}{{/aboutHtml}}
+                    {{^aboutHtml}}{{#summary}}<p class="package-description">{{summary}}</p>{{/summary}}{{/aboutHtml}}
+                    {{^aboutHtml}}{{^summary}}<p class="package-muted">No README.md or POM description was published with this release.</p>{{/summary}}{{/aboutHtml}}
+                </div>
+            </div>
+        </div>
+    </div>
+    <aside>
+        <div class="rail-card">
+            <h4>Release Details</h4>
+            <div class="rail-row"><span class="rail-label">Repository</span><span class="kv-val"><code>/maven/{{repositoryName}}</code></span></div>
+            <div class="rail-row"><span class="rail-label">Group ID</span><span class="kv-val mono-small">{{groupId}}</span></div>
+            <div class="rail-row"><span class="rail-label">Artifact ID</span><span class="kv-val mono-small">{{artifactId}}</span></div>
+            {{#title}}<div class="rail-row"><span class="rail-label">POM name</span><span class="kv-val">{{title}}</span></div>{{/title}}
+            <div class="rail-row"><span class="rail-label">Packaging</span><span class="kv-val mono-small">{{packaging}}</span></div>
+            <div class="rail-row"><span class="rail-label">Published by</span><span class="kv-val mono-small">{{createdBy}}</span></div>
+            {{#licenseText}}<div class="rail-row"><span class="rail-label">License</span><span class="kv-val">{{licenseText}}</span></div>{{/licenseText}}
+            {{#projectUrl}}<div class="rail-row"><span class="rail-label">Project</span><span class="kv-val"><a href="{{projectUrl}}">{{projectUrl}}</a></span></div>{{/projectUrl}}
+            {{#scmUrl}}<div class="rail-row"><span class="rail-label">Source</span><span class="kv-val"><a href="{{scmUrl}}">{{scmUrl}}</a></span></div>{{/scmUrl}}
+            {{#repoUrl}}<div class="rail-row"><span class="rail-label">GitHub</span><span class="kv-val"><a href="{{repoUrl}}">{{repoUrl}}</a></span></div>{{/repoUrl}}
+            <div class="rail-row"><span class="rail-label">Client setup</span><span class="kv-val"><a href="/maven-ui/how-to-use">Maven guide &rarr;</a></span></div>
+        </div>
+        {{#deletion}}
+        <details class="danger-disclosure">
+            <summary>Delete from repository</summary>
+            <p class="package-muted" style="margin:8px 0 0;">Deletion requires no recorded downloads and no known dependents in this repository.</p>
+            <div class="danger-actions">
+                <form method="post" action="{{releaseUrl}}" class="maven-delete" data-confirm="Delete {{version}}? Its files will no longer be available.">
+                    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                    <button class="button small danger" type="submit">Delete release {{version}}</button>
+                </form>
+                <form method="post" action="{{packageUrl}}" class="maven-delete" data-confirm="Delete every version of {{packageCoordinate}}? This cannot be undone.">
+                    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                    <button class="button small danger" type="submit">Delete the whole package</button>
+                </form>
+            </div>
+        </details>
+        {{/deletion}}
+    </aside>
+</div>

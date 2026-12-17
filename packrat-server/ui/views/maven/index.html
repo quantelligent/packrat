@@ -1,0 +1,109 @@
+<div class="page-head">
+    <div>
+        <h1>Maven packages</h1>
+        <p class="subtitle">Private JVM releases published via checksum-verified transactions.</p>
+    </div>
+    <div class="page-actions">
+        <a class="button small" href="/maven-ui/how-to-use">How to use Maven</a>
+    </div>
+</div>
+{{#notice}}<p class="notice" role="status">{{notice}}</p>{{/notice}}
+{{#error}}<p class="package-warning" role="alert">{{error}}</p>{{/error}}
+
+<div class="repo-tabs" role="navigation" aria-label="Maven repositories">
+    {{#repositories}}
+    <a class="repo-tab{{#isCurrent}} active{{/isCurrent}}" href="{{url}}"{{#isCurrent}} aria-current="page"{{/isCurrent}}>{{name}}</a>
+    {{/repositories}}
+    <div class="repo-tabs-actions">
+        {{#canCreateRepository}}
+        <details class="inline-repo-create">
+            <summary>+ Add repository</summary>
+            <form method="post" action="/maven-ui/repositories" class="inline-repo-popover">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                <input name="name" required pattern="[a-z0-9][a-z0-9-]*" placeholder="e.g. staging" aria-label="New repository name">
+                <button class="button small primary" type="submit">Create</button>
+            </form>
+        </details>
+        {{/canCreateRepository}}
+        <a class="mono-small" href="/maven-ui/repositories">All repositories</a>
+    </div>
+</div>
+
+<div class="connection-bar">
+    <div class="connection-bar-top">
+        <div class="connection-endpoint">
+            <span class="connection-label">Endpoint</span>
+            <code>{{repositoryEndpointUrl}}</code>
+            <button class="button small" type="button" data-copy-text="{{repositoryEndpointUrl}}">Copy URL</button>
+        </div>
+        <div class="connection-help">
+            <span>Authenticate downloads and releases with an <a href="/account/keys">API key</a></span>
+        </div>
+    </div>
+    <details class="setup-drawer">
+        <summary>Client setup (pom.xml &amp; settings.xml) &#9662;</summary>
+        <div class="setup-drawer-body">
+            <div class="install-box" style="margin-bottom:0;">
+                <div class="install-box-main">
+                    <div class="install-box-caption">pom.xml &amp; ~/.m2/settings.xml</div>
+                    <pre id="maven-repo-setup">{{settingsSnippet}}</pre>
+                </div>
+                <button class="install-copy-btn" type="button" data-copy="maven-repo-setup">Copy</button>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div class="list-toolbar">
+    <form class="toolbar-search" method="get" action="/maven-ui">
+        <input type="hidden" name="repository" value="{{repositoryName}}">
+        <input id="search" name="q" type="search" value="{{query}}" placeholder="Filter groupId:artifactId or description..." aria-label="Find a package">
+        <button class="button primary" type="submit">Search</button>
+        {{#hasQuery}}<a class="button" href="{{clearUrl}}">Clear</a>{{/hasQuery}}
+    </form>
+    <div class="toolbar-meta">
+        <span><strong>{{packageCount}}</strong> {{packageWord}} in <code>{{repositoryName}}</code></span>
+        <div class="segmented" aria-label="Sort packages">
+            {{#sortOptions}}
+            <a href="{{url}}"{{#isActive}} class="active"{{/isActive}}>{{label}}</a>
+            {{/sortOptions}}
+        </div>
+    </div>
+</div>
+
+{{#packages.length}}
+<div class="table-surface">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Coordinate &amp; Description</th>
+                <th>Latest</th>
+                <th>Updated</th>
+                <th>Published By</th>
+                <th class="cell-right">Downloads</th>
+                <th class="cell-right">Snippet</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#packages}}
+            <tr>
+                <td>
+                    <a class="pkg-link" href="{{url}}">{{coordinate}}</a>
+                    {{#description}}<div class="pkg-summary-line">{{description}}</div>{{/description}}
+                </td>
+                <td class="nowrap-cell"><span class="badge">{{version}}</span></td>
+                <td class="mono-small nowrap-cell">{{published}}</td>
+                <td class="mono-small">{{createdBy}}</td>
+                <td class="cell-right mono-small"><strong>{{downloadCount}}</strong></td>
+                <td class="cell-right">
+                    <button class="button small" type="button" data-copy-text="{{dependencySnippet}}">Copy &lt;dependency&gt;</button>
+                </td>
+            </tr>
+            {{/packages}}
+        </tbody>
+    </table>
+</div>
+{{/packages.length}}
+{{^packages.length}}
+<p class="package-empty">No packages found in <code>{{repositoryName}}</code>. Start a transaction, deploy with Maven, then commit. <a href="/maven-ui/how-to-use">Read the Maven guide</a>.</p>
+{{/packages.length}}

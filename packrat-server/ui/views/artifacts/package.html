@@ -1,0 +1,117 @@
+<div class="page-head" style="margin-bottom:6px;">
+    <div>
+        <h1>
+            <span class="mono">{{name}}</span>
+            <code class="pkg-version">{{version}}</code>
+            {{#isLatest}}<span class="badge success">latest</span>{{/isLatest}}
+            <span class="badge tag">bundle &middot; {{totalSizeText}}</span>
+        </h1>
+    </div>
+    <div class="page-actions">
+        <a class="button small primary" href="{{zipUrl}}">Download ZIP</a>
+        <label for="artifact-version-picker" class="mono-small" style="color:var(--muted); font-weight:600;">Version</label>
+        <select id="artifact-version-picker" class="mono" data-version-select>
+            {{#versions}}
+            <option value="{{url}}"{{#isCurrent}} selected{{/isCurrent}}>{{version}}{{#isLatest}} (latest){{/isLatest}}</option>
+            {{/versions}}
+        </select>
+    </div>
+</div>
+
+<div class="provenance-bar">
+    <span>Published <strong>{{published}}</strong>{{#publishedBy}} by <strong>{{publishedBy}}</strong>{{/publishedBy}}</span>
+    {{#shortCommit}}<span>Commit <code>{{shortCommit}}</code></span>{{/shortCommit}}
+    <span>Downloads <strong>{{versionDownloads}}</strong> this version (<strong>{{totalDownloads}}</strong> total)</span>
+</div>
+
+<div class="install-box">
+    <div class="install-box-main">
+        <div class="install-box-caption">Download Archive &mdash; /artifacts/main</div>
+        <pre id="artifact-curl-cmd">{{curlCommand}}</pre>
+    </div>
+    <button class="install-copy-btn" type="button" data-copy="artifact-curl-cmd">Copy</button>
+</div>
+
+<div class="detail-layout">
+    <div>
+        <div class="pkg-tabs">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-files" checked>
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-versions">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-buildinfo">
+            <div class="tabs">
+                <label for="pkg-tab-files">Files &amp; Checksums <span class="tab-count">{{fileCount}}</span></label>
+                <label for="pkg-tab-versions">Versions <span class="tab-count">{{versionCount}}</span></label>
+                <label for="pkg-tab-buildinfo">Build Info</label>
+            </div>
+            <div class="tab-panel tab-files">
+                {{#files.length}}
+                <div class="table-surface">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>File</th>
+                                <th>Size</th>
+                                <th>SHA-256</th>
+                                <th class="cell-right">Downloads</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#files}}
+                            <tr>
+                                <td><a class="pkg-link" href="{{url}}">{{name}}</a></td>
+                                <td class="mono-small nowrap-cell">{{sizeText}}</td>
+                                <td class="nowrap-cell">
+                                    <span class="inline-flex-cell"><code title="{{sha256}}">{{shortSha256}}</code> <button class="button small" type="button" data-copy-text="{{sha256}}">Copy</button></span>
+                                </td>
+                                <td class="cell-right mono-small">{{downloadCount}}</td>
+                            </tr>
+                            {{/files}}
+                        </tbody>
+                    </table>
+                </div>
+                {{/files.length}}
+                {{^files.length}}<p class="package-empty">No files published in this version.</p>{{/files.length}}
+            </div>
+            <div class="tab-panel tab-versions">
+                <div class="table-wrap">
+                    <table class="versions-table">
+                        <thead><tr><th>Version</th><th>Downloads</th><th></th><th>Published</th><th>By</th></tr></thead>
+                        <tbody>
+                            {{#versions}}
+                            <tr{{#isCurrent}} class="current"{{/isCurrent}}>
+                                <td><a href="{{url}}"><strong>{{version}}</strong></a>{{#isLatest}} <span class="badge success">latest</span>{{/isLatest}}</td>
+                                <td class="mono-small">{{downloadCount}}</td>
+                                <td class="dl-cell"><div class="dl-bar"><div style="width: {{barWidth}}%;"></div></div></td>
+                                <td class="mono-small">{{published}}</td>
+                                <td class="mono-small">{{publishedBy}}</td>
+                            </tr>
+                            {{/versions}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-panel tab-buildinfo">
+                <div class="card">
+                    <div class="rail-card-head">
+                        <h3>buildinfo.json</h3>
+                        <a class="button small" href="{{buildInfoUrl}}">Raw JSON</a>
+                    </div>
+                    {{#buildInfoPretty}}<pre>{{buildInfoPretty}}</pre>{{/buildInfoPretty}}
+                    {{^buildInfoPretty}}<p class="package-muted">No buildinfo.json declaration was recorded for this version.</p>{{/buildInfoPretty}}
+                </div>
+            </div>
+        </div>
+    </div>
+    <aside>
+        <div class="rail-card">
+            <h4>Bundle Details</h4>
+            <div class="rail-row"><span class="rail-label">Repository</span><span class="kv-val"><code>/artifacts/main</code></span></div>
+            <div class="rail-row"><span class="rail-label">Files</span><span class="kv-val mono-small">{{fileCount}}</span></div>
+            <div class="rail-row"><span class="rail-label">Total size</span><span class="kv-val mono-small">{{totalSizeText}}</span></div>
+            {{#publishedBy}}<div class="rail-row"><span class="rail-label">Published by</span><span class="kv-val mono-small">{{publishedBy}}</span></div>{{/publishedBy}}
+            {{#githubRepo}}<div class="rail-row"><span class="rail-label">Source</span><span class="kv-val">{{githubRepo}}</span></div>{{/githubRepo}}
+            <div class="rail-row"><span class="rail-label">Archive</span><span class="kv-val"><a href="{{zipUrl}}">artifacts.zip</a></span></div>
+            <div class="rail-row"><span class="rail-label">Metadata</span><span class="kv-val"><a href="{{buildInfoUrl}}">buildinfo.json</a></span></div>
+        </div>
+    </aside>
+</div>

@@ -1,0 +1,84 @@
+<div class="page-head">
+    <div>
+        <h1>Add permission rule</h1>
+        <p class="subtitle">
+            Grant repository publish or administrative rights to every user, OIDC login, service account, and
+            unrestricted API key in a custom role.
+        </p>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+
+<div class="workbench-grid">
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Rule configuration</h2>
+        </div>
+        <div class="panel-body">
+            <form method="post" action="/admin/roles/rules" class="form-stack">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+                <div class="form-field">
+                    <label for="rule-role">Role</label>
+                    <select id="rule-role" name="roleName" required>
+                        {{#roleChoices}}<option value="{{name}}"{{#isSelected}} selected{{/isSelected}}>{{name}}</option>{{/roleChoices}}
+                    </select>
+                    <div class="form-hint">
+                        <code>administrators</code> and server-made <code>publish:*</code> roles already carry built-in grants.
+                        {{^hasSelectableRoles}}Need a custom role? <a href="/admin/roles/new">Add a role first</a>.{{/hasSelectableRoles}}
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="rule-permission">Permission</label>
+                    <select id="rule-permission" name="permission" data-toggle-group="rule-permission">
+                        {{#permissions}}<option value="{{name}}">{{label}} ({{name}})</option>{{/permissions}}
+                    </select>
+                </div>
+
+                <div class="form-field" data-when-rule-permission="publish">
+                    <label for="rule-repository">Repository scope</label>
+                    <select id="rule-repository" name="repositoryPath">
+                        <option value="/">Every repository (/)</option>
+                        {{#repositories}}<option value="{{path}}">{{label}}</option>{{/repositories}}
+                    </select>
+                    <div class="form-hint">Choose all repositories or a specific mounted repository.</div>
+                </div>
+
+                <div class="form-field" data-when-rule-permission="publish">
+                    <label for="rule-prefix">Optional sub-path / package prefix within repository</label>
+                    <input id="rule-prefix" name="pathPrefix" placeholder="e.g. team or demo.auth (leave empty for whole repository)">
+                    <div class="form-hint">Narrows publish access to a sub-namespace such as <code>/oci/main/team</code> or <code>/nuget/main/demo.auth</code>.</div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="primary">Add the rule</button>
+                    <a class="button" href="/admin/roles">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Permission reference</h2>
+        </div>
+        <div class="panel-body">
+            <div class="perm-check-list">
+                <div class="perm-line">
+                    <span class="badge info">read</span>
+                    <span><strong>Baseline read access</strong> &mdash; every authenticated user and valid API key may browse, download packages, sync skills, and call read-only MCP tools.</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge success">publish</span>
+                    <span><strong>Package &amp; artifact publishing</strong> &mdash; authorizes opening and committing upload transactions, pushing NuGet packages, and pushing OCI blobs and manifests within the chosen scope (unless the key uses a read-only ceiling).</span>
+                </div>
+                <div class="perm-line">
+                    <span class="badge running">admin</span>
+                    <span><strong>Full administration</strong> &mdash; manage authentication, roles, users, service accounts, Maven repositories, release deletion/withdrawal, monitoring, and publishing across all repositories.</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>

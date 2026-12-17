@@ -1,0 +1,15 @@
+<section class="panel">
+    <div class="panel-header">
+        <h2>Add repository</h2>
+    </div>
+    <div class="panel-body">
+        {{#errorMessage}}<p class="package-warning">{{errorMessage}}</p>{{/errorMessage}}
+        <form method="post" action="/maven-ui/repositories" class="form-row-inline">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}">
+            <label for="repo-name" class="form-field" style="flex:1 1 240px; max-width:340px;">Name
+                <input id="repo-name" name="name" required pattern="[a-z0-9][a-z0-9-]*" placeholder="e.g. releases-internal">
+            </label>
+            <button class="button primary" type="submit">Create repository</button>
+        </form>
+    </div>
+</section>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}} - PackRat</title>
+    <script>try{var t=localStorage.getItem("packrat-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<header class="bare-header">
+    <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(1.28 -1.0) scale(0.92)">
+                    <circle cx="8.8" cy="6.6" r="4.0" fill="currentColor"></circle>
+                    <circle cx="8.8" cy="6.6" r="1.75" fill="var(--accent)"></circle>
+                    <circle cx="23.2" cy="6.6" r="4.0" fill="currentColor"></circle>
+                    <circle cx="23.2" cy="6.6" r="1.75" fill="var(--accent)"></circle>
+                    <path d="M9.6 6.8 H22.4 L23.6 10.6 L16.0 16.4 L8.4 10.6 Z" fill="currentColor"></path>
+                    <circle cx="13.0" cy="10.4" r="1.25" fill="var(--accent)"></circle>
+                    <circle cx="19.0" cy="10.4" r="1.25" fill="var(--accent)"></circle>
+                    <circle cx="16.0" cy="14.2" r="1.0" fill="var(--accent)"></circle>
+                    <path d="M4.2 12.6 L8.2 13.4 M4.8 15.2 L9.2 14.8 M27.8 12.6 L23.8 13.4 M27.2 15.2 L22.8 14.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                </g>
+                <path d="M16.0 15.6 L24.2 19.6 V26.6 L16.0 30.6 L7.8 26.6 V19.6 Z" fill="currentColor"></path>
+                <path d="M8.0 19.8 L16.0 23.6 L24.0 19.8 M16.0 23.6 V30.4" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"></path>
+                <circle cx="8.2" cy="19.4" r="1.9" fill="currentColor" stroke="var(--accent)" stroke-width="0.9"></circle>
+                <circle cx="23.8" cy="19.4" r="1.9" fill="currentColor" stroke="var(--accent)" stroke-width="0.9"></circle>
+            </svg>
+        </span>
+        <span class="brand-text">
+            <span class="brand-name">PackRat</span>
+            <span class="brand-sub" title="{{versionTooltip}}">{{versionDisplay}}</span>
+        </span>
+    </a>
+    <button type="button" class="theme-icon-btn" data-theme-toggle title="Switch light or dark theme" aria-label="Switch light or dark theme">
+        <span class="nav-icon icon-theme" aria-hidden="true"></span>
+    </button>
+</header>
+<!-- a standalone page for signing in and for choosing a password with a link: the shell needs a signed-in user -->
+<main id="main">
+    <div class="card centered">
+        <h1>{{title}}</h1>
+        {{#message}}<p class="subtitle" style="margin-bottom:14px;">{{message}}</p>{{/message}}
+        {{#error}}<p class="package-warning" role="alert">{{error}}</p>{{/error}}
+        {{#isLogin}}
+        {{#hasLocalAccounts}}
+        <form method="post" action="/auth/login" class="form-stack" style="margin-top:14px;">
+            <input type="hidden" name="returnTo" value="{{returnTo}}">
+            <label for="username" class="form-field">User name
+                <input id="username" name="username" required autocomplete="username" value="{{username}}" autofocus>
+            </label>
+            <label for="password" class="form-field">Password
+                <input id="password" name="password" type="password" required autocomplete="current-password">
+            </label>
+            <button class="button primary" type="submit" style="width:100%; margin-top:4px;">Sign in</button>
+        </form>
+        {{/hasLocalAccounts}}
+        {{#hasProviders}}
+        <div class="form-stack" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+            <span class="package-muted" style="font-weight:600;">Or continue with single sign-on</span>
+            {{#providers}}
+            <a class="button" href="/auth/oidc/{{name}}/login?next={{returnToEncoded}}" style="width:100%;">Continue with {{label}}</a>
+            {{/providers}}
+        </div>
+        {{/hasProviders}}
+        {{/isLogin}}
+        {{#isInvite}}
+        <form method="post" action="{{action}}" class="form-stack" style="margin-top:14px;">
+            <label for="password" class="form-field">New password
+                <input id="password" name="password" type="password" required minlength="12" autocomplete="new-password" autofocus>
+            </label>
+            <label for="confirmation" class="form-field">The same password again
+                <input id="confirmation" name="confirmation" type="password" required minlength="12" autocomplete="new-password">
+            </label>
+            <button class="button primary" type="submit" style="width:100%; margin-top:4px;">Choose the password</button>
+        </form>
+        {{/isInvite}}
+    </div>
+</main>
+<script type="module" src="/package-pages.js"></script>
+</body>
+</html>

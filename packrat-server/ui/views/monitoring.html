@@ -1,0 +1,40 @@
+<!-- this is the administrator audit-log content. Its filters and results area are connected to AuditLogPage, which loads and displays the recorded actions. -->
+<section class="monitoring-page">
+    <div class="page-head">
+        <div>
+            <h1>Monitoring &amp; Audit Trail</h1>
+            <p class="subtitle">Authentication, upload transactions, package downloads, and administrative events.</p>
+        </div>
+    </div>
+    <form class="monitoring-filters" id="monitoring-filters">
+        <label for="monitoring-q">Search
+            <input type="text" id="monitoring-q" placeholder="Resource, action, details">
+        </label>
+        <label for="monitoring-action">Action
+            <input type="text" id="monitoring-action" placeholder="TRANSACTION_COMMITTED">
+        </label>
+        <label for="monitoring-actor">Actor type
+            <input type="text" id="monitoring-actor" placeholder="session_user, api_key_user">
+        </label>
+        <label for="monitoring-resource-type">Resource type
+            <input type="text" id="monitoring-resource-type" placeholder="maven, oci, npm">
+        </label>
+        <label for="monitoring-status">Status
+            <input type="number" id="monitoring-status" placeholder="200">
+        </label>
+        <label for="monitoring-from">From
+            <input type="datetime-local" id="monitoring-from">
+        </label>
+        <label for="monitoring-to">To
+            <input type="datetime-local" id="monitoring-to">
+        </label>
+        <button class="button primary" type="submit">Filter</button>
+    </form>
+    <div class="inline-note" id="monitoring-note" hidden></div>
+    <div id="monitoring-content">
+        <div class="loading">Loading logs...</div>
+    </div>
+    <div class="monitoring-footer">
+        <button class="button" id="monitoring-load-more" type="button" hidden>Load more</button>
+    </div>
+</section>

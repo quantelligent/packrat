@@ -1,0 +1,56 @@
+{
+  "name": "@quantgebra/packrat-server",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Lightweight artifact repository built with Express",
+  "main": "dist/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\"",
+    "copy-assets": "node -e \"require('node:fs').cpSync('src/modules/maven/protocol/metadata-release.xml', 'dist/modules/maven/protocol/metadata-release.xml')\"",
+    "build": "npm run clean && tsc && tsc-alias && npm run copy-assets && tsc -p tsconfig.browser.json",
+    "check": "tsc --noEmit && tsc -p tsconfig.browser.json && tsc -p tsconfig.tests.json && depcruise src",
+    "start": "node -r dotenv/config dist/main.js",
+    "dev": "dotenv_config_path=.env.dev node --watch --watch-path=src --watch-path=ui -r ts-node/register/files -r tsconfig-paths/register -r dotenv/config src/main.ts",
+    "test": "vitest run",
+    "depcruise": "depcruise src"
+  },
+  "dependencies": {
+    "@mikro-orm/core": "7.2.4",
+    "@mikro-orm/postgresql": "7.2.4",
+    "@mikro-orm/sql": "7.2.4",
+    "@quantgebra/auth": "file:vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz",
+    "@quantgebra/auth-http": "file:vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz",
+    "@quantgebra/rbac": "file:vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz",
+    "@renovatebot/pep440": "^4.2.4",
+    "adm-zip": "^0.5.10",
+    "dotenv": "^16.4.7",
+    "express": "^5.3.0",
+    "marked": "^15.0.12",
+    "multer": "^2.3.0",
+    "mustache": "^4.2.0",
+    "tar": "^7.5.22",
+    "xml2js": "^0.6.2",
+    "zod": "^4.6.4"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.5",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.2.0",
+    "@types/mustache": "^4.2.6",
+    "@types/node": "^20.11.30",
+    "@types/supertest": "^7.2.1",
+    "@types/xml2js": "^0.4.14",
+    "dependency-cruiser": "^18.8.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.3.2",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.9.5",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

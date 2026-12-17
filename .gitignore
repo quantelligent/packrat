@@ -1,0 +1,33 @@
+# this keeps installed dependencies, local secrets, generated files, and runtime package storage out of Git.
+# Source code, migrations, and tests remain versioned.
+
+
+AGENTS.md
+CLAUDE.md
+
+node_modules/
+.DS_Store
+*.log
+pnpm-debug.log*
+.codenomad
+.idea/
+.env
+.env.*
+.pnpm-store/
+dist/
+coverage/
+tmp/
+/docker/data/
+*.tsbuildinfo
+# runtime storage under the server data root; anchored so src/core/storage/blobs/ and src/modules/oci/ stay tracked.
+/packrat-server/blobs/
+/packrat-server/oci/
+/packrat-server/packrat.db*
+
+# IDE-emitted compiled twins of TypeScript sources; vitest resolves these stale files before the real .ts sources.
+**/tests/**/*.js
+vitest.config.js
+
+# CLI packaging scratch files
+_packs
+run_build.yaml

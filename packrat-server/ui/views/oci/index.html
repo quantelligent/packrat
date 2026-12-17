@@ -1,0 +1,87 @@
+<div class="page-head">
+    <div>
+        <h1>OCI repositories</h1>
+        <p class="subtitle">Container images, Helm charts, and OCI artifacts served over the Distribution v2 protocol.</p>
+    </div>
+</div>
+
+<div class="connection-bar">
+    <div class="connection-bar-top">
+        <div class="connection-endpoint">
+            <span class="connection-label">Registry Login</span>
+            <code>{{dockerLoginCommand}}</code>
+            <button class="button small" type="button" data-copy-text="{{dockerLoginCommand}}">Copy</button>
+        </div>
+        <div class="connection-help">
+            <span>Pull or push images and artifacts using an <a href="/account/keys">API key</a></span>
+        </div>
+    </div>
+    <details class="setup-drawer">
+        <summary>Client setup (Docker / ORAS / Helm) &#9662;</summary>
+        <div class="setup-drawer-body">
+            <div class="install-box" style="margin-bottom:0;">
+                <div class="install-box-main">
+                    <div class="install-box-caption">Authenticate &amp; Push Image</div>
+                    <pre id="oci-index-setup">{{pushSetupSnippet}}</pre>
+                </div>
+                <button class="install-copy-btn" type="button" data-copy="oci-index-setup">Copy</button>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div class="list-toolbar">
+    <form class="toolbar-search" method="get" action="/oci-ui">
+        <input id="search" name="q" type="search" value="{{query}}" placeholder="Filter OCI repository name..." aria-label="Find a repository">
+        <button class="button primary" type="submit">Search</button>
+        {{#hasQuery}}<a class="button" href="/oci-ui">Clear</a>{{/hasQuery}}
+    </form>
+    <div class="toolbar-meta">
+        <span><strong>{{repositoryCount}}</strong> {{repositoryWord}}</span>
+        <div class="segmented" aria-label="Sort repositories">
+            {{#sortOptions}}
+            <a href="{{url}}"{{#isActive}} class="active"{{/isActive}}>{{label}}</a>
+            {{/sortOptions}}
+        </div>
+    </div>
+</div>
+
+{{#repositories.length}}
+<div class="table-surface">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Repository &amp; Description</th>
+                <th>Latest Tag</th>
+                <th>Tags &amp; Manifests</th>
+                <th>Updated</th>
+                <th class="cell-right">Pulls</th>
+                <th class="cell-right">Quick Pull</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#repositories}}
+            <tr>
+                <td>
+                    <a class="pkg-link" href="{{url}}">{{repositoryName}}</a>
+                    {{#description}}<div class="pkg-summary-line">{{description}}</div>{{/description}}
+                </td>
+                <td class="nowrap-cell">
+                    {{#latestTag}}<span class="badge">{{.}}</span>{{/latestTag}}
+                    {{^latestTag}}<span class="badge tag">untagged</span>{{/latestTag}}
+                </td>
+                <td class="mono-small nowrap-cell">{{tagSummary}} · {{manifestSummary}}</td>
+                <td class="mono-small nowrap-cell">{{updated}}</td>
+                <td class="cell-right mono-small"><strong>{{downloadCount}}</strong></td>
+                <td class="cell-right">
+                    <button class="button small" type="button" data-copy-text="{{pullCommand}}">Copy pull</button>
+                </td>
+            </tr>
+            {{/repositories}}
+        </tbody>
+    </table>
+</div>
+{{/repositories.length}}
+{{^repositories.length}}
+<p class="package-empty">No OCI repositories found. Push an image with Docker, ORAS, or Helm to get started.</p>
+{{/repositories.length}}

@@ -1,0 +1,18 @@
+# this describes a tiny Python package used for real build, upload, download, and installation checks.
+# it has no runtime dependencies, so the private index can install it without fetching public libraries.
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "packrat-pypi-sample"
+version = "1.0.0"
+description = "A small package for checking PackRat Python publishing"
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.urls]
+Source = "https://example.com/packrat-sample"
+
+[tool.setuptools.packages.find]
+where = ["src"]

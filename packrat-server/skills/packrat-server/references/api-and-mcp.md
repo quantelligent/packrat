@@ -1,0 +1,94 @@
+# HTTP API & MCP Integration Reference
+
+## 1. Core HTTP Endpoints
+
+| Method & Path | Authentication | Purpose |
+| :--- | :--- | :--- |
+| `GET /health` | None | Liveness and stamped build identity: `{ "status": "ok", "version": "0.1.0-...", "commit": "abc1234", "builtAt": "..." }`. |
+| `GET /api/features` | None | Boolean map of enabled package modules (`maven`, `nuget`, `pypi`, `artifacts`, `oci`, `npm`). |
+| `GET /api/skills` | API key (`Bearer yd_...`) | Lists every agent skill shipped with this server (`name`, `description`, `files`). |
+| `GET /api/skills.tar.gz` | API key (`Bearer yd_...`) | Downloads `packrat-skills.tar.gz` ready to unpack straight into `~/.agents/skills`. |
+| `GET /llm-tools` | Browser login session | Interactive Web UI guide for downloading skills and connecting MCP clients. |
+| `GET /llm-tools/skills.tar.gz` *(alias `/account/keys/skills.tar.gz`)* | Browser login session | Browser download of `packrat-skills.tar.gz`. |
+| `POST /mcp` *(alias `POST /api/mcp`)* | API key (`Bearer yd_...`) | Stateless Streamable HTTP Model Context Protocol (JSON-RPC 2.0) endpoint (`GET`/`DELETE` return `405`). |
+| `POST /transactions` & `/transactions/:id/*` | API key (`Bearer yd_...`) with publish permission | Atomic multi-file staging, provenance metadata (`PATCH /transactions/:id/metadata`), status inspection, commit, and cancel. |
+
+*(Note: Cookie-only browser requests to `/api/skills*` and `/mcp` are rejected with `401 Unauthorized` so cross-site pages cannot invoke API or MCP endpoints with ambient cookies. Always pass `Authorization: Bearer yd_...`.)*
+
+---
+
+## 2. Connecting MCP Clients to `/mcp`
+
+Save an API key (generated on **Integrate -> API keys** at `/account/keys/new`, ideally with **Read-only** ceiling enabled) in `~/.config/packrat/credentials.env` (mode `600`) as `PACKRAT_API_KEY=yd_...`.
+
+### Claude Code (CLI one-liner)
+
+```bash
+(
+  . ~/.config/packrat/credentials.env
+  claude mcp add --transport http packrat https://packrat.example/mcp \
+    --header "Authorization: Bearer ${PACKRAT_API_KEY:?Set PACKRAT_API_KEY in ~/.config/packrat/credentials.env}"
+)
+```
+
+### Claude Code (`~/.claude.json` or `.mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "packrat": {
+      "type": "http",
+      "url": "https://packrat.example/mcp",
+      "headers": {
+        "Authorization": "Bearer yd_..."
+      }
+    }
+  }
+}
+```
+
+### Kimi Code (`~/.kimi-code/mcp.json`)
+
+Export `PACKRAT_API_KEY` before launching `kimi` (`set -a && . ~/.config/packrat/credentials.env && set +a`), then reference `bearerTokenEnvVar`:
+
+```json
+{
+  "mcpServers": {
+    "packrat": {
+      "url": "https://packrat.example/mcp",
+      "bearerTokenEnvVar": "PACKRAT_API_KEY"
+    }
+  }
+}
+```
+
+### Antigravity (`~/.gemini/config/mcp_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "packrat": {
+      "url": "https://packrat.example/mcp",
+      "headers": {
+        "Authorization": "Bearer yd_..."
+      }
+    }
+  }
+}
+```
+
+---
+
+## 3. Read-Only MCP Tools Catalog
+
+All MCP tools on PackRat are **read-only** (`readOnlyHint: true`) and work with any valid API key (including keys with a read-only ceiling):
+
+| Tool | Arguments | What It Returns |
+| :--- | :--- | :--- |
+| `get_server_info` | *(none)* | Server build `version`, `commit`, `builtAt`, `enabledModules`, and total active `repositoryCount`. |
+| `list_repositories` | `moduleName?` (`"maven" \| "npm" \| "nuget" \| "pypi" \| "oci" \| "artifacts"`) | Every active repository mount (`moduleName`, `repositoryName`, `mountPath`, `endpointPath`, `browseUrl`, `packageCount`), optionally filtered to one format. |
+| `search_packages` | `query?`, `moduleName?`, `limit?` (`1`–`200`, default `50`) | Cross-ecosystem package search matching every query word across package coordinates, latest version/tag, repository mount, and summary, sorted newest-published first. |
+| `list_packages` | `mountPath` (required, e.g. `"/maven/releases"`, `"/npm/main"`, `"/oci/main"`), `query?`, `limit?` (`1`–`200`, default `50`) | Lists packages in one repository mount with `versionCount`, `latestVersion`, `totalDownloads`, `publishedAt`, and optional `summary`. |
+| `list_package_versions` | `mountPath` (required), `packageName` (required; Maven accepts `groupId/artifactId` or `groupId:artifactId`) | Every published version (or OCI tags & manifests) of one package, including `publishedAt`, `publishedBy`, `transactionId`, GitHub `source` (`githubRepo`, `githubCommit`), `downloadCount`, and format flags (`isWithdrawn`, `packaging`). |
+| `get_package_version` | `mountPath` (required), `packageName` (required), `version` (required; OCI accepts a tag name or `sha256:...` digest) | Full dossier for one version: provenance, total & per-file download counts, every published file (`fileName`, `path`, `size`, `sha256`), and parsed format metadata (Maven POM coordinates/dependencies, npm `package.json` dependencies & SRI integrity, NuGet Nuspec & framework groups, PyPI `Requires-Python`/`Requires-Dist`/withdrawal, OCI manifest/index descriptors & annotations, or Generic Artifact `buildinfo.json`). |
+| `get_transaction` | `transactionId` (required UUID) | Read-only inspection of a publish transaction (`id`, `status`, `actorLabel`, `createdAt`, `expiresAt`, `committedAt`, `source`, and `files`). |

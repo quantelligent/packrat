@@ -1,0 +1,155 @@
+<div class="page-head">
+    <div>
+        <h1>{{heading}}</h1>
+        <p class="subtitle">
+            Connect an OpenID Connect identity provider using Authorization Code + PKCE. PackRat discovers endpoints
+            automatically from <code>&lt;issuer&gt;/.well-known/openid-configuration</code>.
+        </p>
+    </div>
+</div>
+
+{{#error}}<p class="package-error">{{.}}</p>{{/error}}
+
+<div class="workbench-grid" data-oidc-workbench>
+    <section class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Provider configuration</h2>
+        </div>
+        <div class="panel-body">
+            {{#isNew}}
+            <div class="form-field">
+                <label>Identity provider preset</label>
+                <div class="pill-group">
+                    <button type="button" class="option-pill" data-oidc-preset="authentik">Authentik</button>
+                    <button type="button" class="option-pill" data-oidc-preset="keycloak">Keycloak</button>
+                    <button type="button" class="option-pill" data-oidc-preset="auth0">Auth0</button>
+                    <button type="button" class="option-pill" data-oidc-preset="entra">Microsoft Entra ID</button>
+                    <button type="button" class="option-pill active" data-oidc-preset="custom">Custom OIDC</button>
+                </div>
+                <div class="form-hint">Prefills standard scopes, group claim paths, and logout behavior for common providers.</div>
+            </div>
+            {{/isNew}}
+
+            <form method="post" action="{{action}}" class="form-stack" autocomplete="off">
+                <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+                <div class="form-grid-2">
+                    {{#isNew}}
+                    <div class="form-field">
+                        <label for="provider-name">Provider slug</label>
+                        <input id="provider-name" name="name" value="{{name}}" required autofocus pattern="[a-z0-9][a-z0-9-]*" placeholder="authentik">
+                        <div class="form-hint">Lowercase letters, digits, and dashes. Used in callback URLs and group mappings.</div>
+                    </div>
+                    {{/isNew}}
+                    {{^isNew}}
+                    <div class="form-field">
+                        <label for="provider-name">Provider slug</label>
+                        <input id="provider-name" value="{{name}}" readonly>
+                        <div class="form-hint">Fixed identifier used in the callback URI and role mappings.</div>
+                    </div>
+                    {{/isNew}}
+
+                    <div class="form-field">
+                        <label for="provider-label">Button label on sign-in page</label>
+                        <input id="provider-label" name="label" value="{{label}}" required placeholder="Company SSO">
+                        <div class="form-hint">Shown on the SSO sign-in button at <code>/auth/login</code>.</div>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="provider-issuer">Issuer URL</label>
+                    <input id="provider-issuer" name="issuer" value="{{issuer}}" required type="url" placeholder="https://auth.example.com/application/o/packrat/">
+                    <div class="form-hint">Must match the <code>iss</code> field advertised in <code>/.well-known/openid-configuration</code>.</div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="provider-client-id">Client ID</label>
+                        <input id="provider-client-id" name="clientId" value="{{clientId}}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="provider-secret">Client secret</label>
+                        <input id="provider-secret" name="secret" type="password" value="" autocomplete="new-password"{{#isNew}} required{{/isNew}}>
+                        <div class="form-hint">
+                            Stored in the server database and never shown again{{^isNew}}; leave empty to keep the existing secret
+                            {{#isSecretPresent}}(there is one){{/isSecretPresent}}{{/isNew}}.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="provider-scopes">Scopes</label>
+                        <input id="provider-scopes" name="scopes" value="{{scopes}}">
+                    </div>
+                    <div class="form-field">
+                        <label for="provider-groups-claim">Claim with the groups</label>
+                        <input id="provider-groups-claim" name="groupsClaim" value="{{groupsClaim}}">
+                        <div class="form-hint">E.g. <code>groups</code> or <code>https://example.com/roles</code>.</div>
+                    </div>
+                </div>
+
+                <details class="form-field"{{#error}} open{{/error}}>
+                    <summary>Identity claims, RP-initiated logout &amp; advanced parameters</summary>
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="provider-username-claim">Claim with the user name</label>
+                            <input id="provider-username-claim" name="usernameClaim" value="{{usernameClaim}}">
+                        </div>
+                        <div class="form-field">
+                            <label for="provider-name-claim">Claim with the full name</label>
+                            <input id="provider-name-claim" name="nameClaim" value="{{nameClaim}}">
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="provider-email-claim">Claim with the email address</label>
+                            <input id="provider-email-claim" name="emailClaim" value="{{emailClaim}}">
+                        </div>
+                        <div class="form-field">
+                            <label for="provider-logout">End provider session on sign-out</label>
+                            <select id="provider-logout" name="logout">
+                                <option value="none"{{#isLogoutNone}} selected{{/isLogoutNone}}>No (local session only)</option>
+                                <option value="standard"{{#isLogoutStandard}} selected{{/isLogoutStandard}}>Yes, standard OIDC end_session_endpoint</option>
+                                <option value="auth0"{{#isLogoutAuth0}} selected{{/isLogoutAuth0}}>Yes, Auth0 /v2/logout endpoint</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="provider-parameters">Extra authorization query parameters (one <code>name=value</code> per line)</label>
+                        <textarea id="provider-parameters" name="authorizeParameters" rows="3" spellcheck="false">{{authorizeParameters}}</textarea>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-checkbox-line"><input type="checkbox" name="isInsecureHttpAllowed"{{#isInsecureHttpAllowed}} checked{{/isInsecureHttpAllowed}}> Allow plain HTTP discovery/token URLs (loopback testing only)</label>
+                    </div>
+                </details>
+
+                <div class="form-actions">
+                    <button class="primary">Save the provider</button>
+                    <a class="button" href="{{basePath}}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="panel workbench-panel">
+        <div class="panel-header">
+            <h2>Redirect URI &amp; IdP checklist</h2>
+            <span class="badge tag">PKCE + Nonce</span>
+        </div>
+        <div class="panel-body">
+            <div class="meta-label">1. Register this Redirect / Callback URI in your IdP</div>
+            <div class="copy-box copy-box-full">
+                <code id="callback-uri-preview" data-callback-preview data-origin="{{address}}">{{address}}/auth/oidc/{{#isNew}}&lt;name&gt;{{/isNew}}{{^isNew}}{{name}}{{/isNew}}/callback</code>
+                <button type="button" class="button small" data-copy="callback-uri-preview">Copy</button>
+            </div>
+
+            <h3 class="workbench-subheading" data-preset-title>2. OpenID Connect requirements</h3>
+            <div class="perm-check-list" data-preset-list>
+                <div class="perm-line">&check; Provider must publish <code>&lt;issuer&gt;/.well-known/openid-configuration</code>.</div>
+                <div class="perm-line">&check; Confidential client with Authorization Code flow + PKCE enabled.</div>
+                <div class="perm-line">&check; Signed JWT ID tokens (leave JWE encryption disabled).</div>
+            </div>
+        </div>
+    </aside>
+</div>

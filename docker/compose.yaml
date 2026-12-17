@@ -1,0 +1,29 @@
+# PackRat as a container. From the repository root:
+#
+#     docker compose -f docker/compose.yaml up --build -d
+#
+# Set PACKRAT_IMAGE=ghcr.io/quantelligent/packrat:latest to pull the published image instead.
+# Everything PackRat keeps is in the data directory mounted at /data.
+name: packrat
+
+services:
+  packrat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: ${PACKRAT_IMAGE:-packrat:local}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PACKRAT_HOST_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+    volumes:
+      # the SQLite database, uploaded artifacts and every other persistent file; keep this directory
+      - ${PACKRAT_DATA_DIRECTORY:-./data}:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

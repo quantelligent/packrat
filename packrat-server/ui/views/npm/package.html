@@ -1,0 +1,143 @@
+<div class="page-head" style="margin-bottom:6px;">
+    <div>
+        <h1>
+            <span class="mono">{{name}}</span>
+            <code class="pkg-version">{{version}}</code>
+            {{#isLatest}}<span class="badge success">latest</span>{{/isLatest}}
+            <span class="badge tag">tarball &middot; {{size}}</span>
+        </h1>
+        {{#description}}<p class="subtitle">{{description}}</p>{{/description}}
+    </div>
+    <div class="page-actions">
+        <label for="npm-version-picker" class="mono-small" style="color:var(--muted); font-weight:600;">Version</label>
+        <select id="npm-version-picker" class="mono" data-version-select>
+            {{#versions}}
+            <option value="{{url}}"{{#isCurrent}} selected{{/isCurrent}}>{{version}}{{#isLatest}} (latest){{/isLatest}}</option>
+            {{/versions}}
+        </select>
+    </div>
+</div>
+
+<div class="provenance-bar">
+    <span>Published <strong>{{published}}</strong> by <strong>{{publishedBy}}</strong></span>
+    {{#githubCommit}}<span>Commit <code>{{shortCommit}}</code></span>{{/githubCommit}}
+    {{#license}}<span>License <strong>{{license}}</strong></span>{{/license}}
+    {{#author}}<span>Author <strong>{{author}}</strong></span>{{/author}}
+    <span>Downloads <strong>{{versionDownloads}}</strong> this version (<strong>{{totalDownloads}}</strong> total)</span>
+</div>
+
+<div class="install-box">
+    <div class="install-box-main">
+        <div class="install-box-caption">Install &mdash; /npm/main/</div>
+        <pre id="npm-install">{{install}}</pre>
+    </div>
+    <button class="install-copy-btn" type="button" data-copy="npm-install">Copy</button>
+</div>
+
+<div class="detail-layout">
+    <div>
+        <div class="pkg-tabs">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-files" checked>
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-dependencies">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-versions">
+            <input class="tab-radio" type="radio" name="pkg-tab" id="pkg-tab-about">
+            <div class="tabs">
+                <label for="pkg-tab-files">Files &amp; Integrity <span class="tab-count">1</span></label>
+                <label for="pkg-tab-dependencies">Dependencies <span class="tab-count">{{dependencyCount}}</span></label>
+                <label for="pkg-tab-versions">Versions <span class="tab-count">{{versionCount}}</span></label>
+                <label for="pkg-tab-about">.npmrc &amp; About</label>
+            </div>
+            <div class="tab-panel tab-files">
+                <div class="table-surface">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tarball</th>
+                                <th>Size</th>
+                                <th>Subresource Integrity</th>
+                                <th class="cell-right">Downloads</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><a class="pkg-link" href="{{fileUrl}}">{{fileName}}</a></td>
+                                <td class="mono-small nowrap-cell">{{size}}</td>
+                                <td class="nowrap-cell">
+                                    <span class="inline-flex-cell"><code title="{{integrity}}">{{shortIntegrity}}</code> <button class="button small" type="button" data-copy-text="{{integrity}}">Copy</button></span>
+                                </td>
+                                <td class="cell-right mono-small">{{fileDownloads}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-panel tab-dependencies">
+                {{#hasDependencies}}
+                {{#dependencyGroups}}
+                <div class="section-bar"><h2>{{title}}</h2></div>
+                <div class="table-surface">
+                    <table class="data-table">
+                        <thead><tr><th>Package</th><th>Version Range</th></tr></thead>
+                        <tbody>
+                            {{#dependencies}}
+                            <tr><td class="mono-strong">{{name}}</td><td class="mono-small">{{range}}</td></tr>
+                            {{/dependencies}}
+                        </tbody>
+                    </table>
+                </div>
+                {{/dependencyGroups}}
+                {{/hasDependencies}}
+                {{^hasDependencies}}<p class="package-empty">This package declares no dependencies.</p>{{/hasDependencies}}
+            </div>
+            <div class="tab-panel tab-versions">
+                <div class="table-wrap">
+                    <table class="versions-table">
+                        <thead><tr><th>Version</th><th>Downloads</th><th></th><th>Published</th><th>By</th></tr></thead>
+                        <tbody>
+                            {{#versions}}
+                            <tr{{#isCurrent}} class="current"{{/isCurrent}}>
+                                <td><a href="{{url}}"><strong>{{version}}</strong></a>{{#isLatest}} <span class="badge success">latest</span>{{/isLatest}}</td>
+                                <td class="mono-small">{{downloadCount}}</td>
+                                <td class="dl-cell"><div class="dl-bar"><div style="width: {{barWidth}}%;"></div></div></td>
+                                <td class="mono-small">{{published}}</td>
+                                <td class="mono-small">{{publishedBy}}</td>
+                            </tr>
+                            {{/versions}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-panel tab-about">
+                <div class="card">
+                    <div class="rail-card-head">
+                        <h3>.npmrc configuration</h3>
+                        <button class="button small" type="button" data-copy="npm-npmrc">Copy .npmrc</button>
+                    </div>
+                    <pre id="npm-npmrc">{{npmrc}}</pre>
+                    <p class="package-muted" style="margin:8px 0 0;">Replace <code>YOUR_API_KEY</code> with an API key from <a href="/account/keys">API keys</a>.</p>
+                </div>
+                {{#description}}
+                <div class="card readme">
+                    <h3>Description</h3>
+                    <p class="package-description">{{description}}</p>
+                </div>
+                {{/description}}
+            </div>
+        </div>
+    </div>
+    <aside>
+        <div class="rail-card">
+            <h4>Package Metadata</h4>
+            <div class="rail-row"><span class="rail-label">Registry</span><span class="kv-val"><code>/npm/main/</code></span></div>
+            <div class="rail-row"><span class="rail-label">Versions</span><span class="kv-val mono-small">{{versionCount}}</span></div>
+            <div class="rail-row"><span class="rail-label">Published by</span><span class="kv-val mono-small">{{publishedBy}}</span></div>
+            {{#author}}<div class="rail-row"><span class="rail-label">Author</span><span class="kv-val">{{author}}</span></div>{{/author}}
+            {{#license}}<div class="rail-row"><span class="rail-label">License</span><span class="kv-val">{{license}}</span></div>{{/license}}
+            {{#keywords}}<div class="rail-row"><span class="rail-label">Keywords</span><span class="kv-val">{{keywords}}</span></div>{{/keywords}}
+            {{#homepage}}<div class="rail-row"><span class="rail-label">Home page</span><span class="kv-val"><a href="{{homepage}}">{{homepage}}</a></span></div>{{/homepage}}
+            {{#repositoryUrl}}<div class="rail-row"><span class="rail-label">Repository</span><span class="kv-val"><a href="{{repositoryUrl}}">{{repositoryUrl}}</a></span></div>{{/repositoryUrl}}
+            {{#githubRepo}}<div class="rail-row"><span class="rail-label">Built from</span><span class="kv-val">{{githubRepo}}</span></div>{{/githubRepo}}
+            {{#githubCommit}}<div class="rail-row"><span class="rail-label">Commit</span><span class="kv-val"><code>{{githubCommit}}</code></span></div>{{/githubCommit}}
+        </div>
+    </aside>
+</div>

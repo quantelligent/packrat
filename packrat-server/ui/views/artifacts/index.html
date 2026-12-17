@@ -1,0 +1,81 @@
+<div class="page-head">
+    <div>
+        <h1>Artifact packages</h1>
+        <p class="subtitle">Generic versioned build bundles with attached source provenance metadata.</p>
+    </div>
+</div>
+
+<div class="connection-bar">
+    <div class="connection-bar-top">
+        <div class="connection-endpoint">
+            <span class="connection-label">Endpoint</span>
+            <code>{{endpointUrl}}</code>
+            <button class="button small" type="button" data-copy-text="{{endpointUrl}}">Copy URL</button>
+        </div>
+        <div class="connection-help">
+            <span>Download or publish via transaction using an <a href="/account/keys">API key</a></span>
+        </div>
+    </div>
+    <details class="setup-drawer">
+        <summary>Client setup (curl / packrat CLI) &#9662;</summary>
+        <div class="setup-drawer-body">
+            <div class="install-box" style="margin-bottom:0;">
+                <div class="install-box-main">
+                    <div class="install-box-caption">Download Package ZIP</div>
+                    <pre id="artifacts-index-setup">{{curlSetupSnippet}}</pre>
+                </div>
+                <button class="install-copy-btn" type="button" data-copy="artifacts-index-setup">Copy</button>
+            </div>
+        </div>
+    </details>
+</div>
+
+<div class="list-toolbar">
+    <form class="toolbar-search" method="get" action="/artifacts-ui">
+        <input id="search" name="q" type="search" value="{{query}}" placeholder="Filter artifact package name..." aria-label="Find a package">
+        <button class="button primary" type="submit">Search</button>
+        {{#hasQuery}}<a class="button" href="/artifacts-ui">Clear</a>{{/hasQuery}}
+    </form>
+    <div class="toolbar-meta">
+        <span><strong>{{packageCount}}</strong> {{packageWord}}</span>
+        <div class="segmented" aria-label="Sort packages">
+            {{#sortOptions}}
+            <a href="{{url}}"{{#isActive}} class="active"{{/isActive}}>{{label}}</a>
+            {{/sortOptions}}
+        </div>
+    </div>
+</div>
+
+{{#packages.length}}
+<div class="table-surface">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Package</th>
+                <th>Latest</th>
+                <th>Updated</th>
+                <th>Published By</th>
+                <th class="cell-right">Downloads</th>
+                <th class="cell-right">Archive</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#packages}}
+            <tr>
+                <td><a class="pkg-link" href="{{url}}">{{name}}</a></td>
+                <td class="nowrap-cell"><span class="badge">{{latest}}</span></td>
+                <td class="mono-small nowrap-cell">{{updated}}</td>
+                <td class="mono-small">{{publishedBy}}</td>
+                <td class="cell-right mono-small"><strong>{{downloadCount}}</strong></td>
+                <td class="cell-right">
+                    {{#zipUrl}}<a class="button small" href="{{zipUrl}}">Download ZIP</a>{{/zipUrl}}
+                </td>
+            </tr>
+            {{/packages}}
+        </tbody>
+    </table>
+</div>
+{{/packages.length}}
+{{^packages.length}}
+<p class="package-empty">No packages found. Publish files through a generic transaction to create a package.</p>
+{{/packages.length}}
