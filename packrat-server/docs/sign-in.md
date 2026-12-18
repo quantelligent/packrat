@@ -4,9 +4,9 @@
 
 PackRat shares three packages with YardDog:
 
-- `@quantgebra/auth`: users, service accounts, local passwords, invitations, OIDC, login sessions and API keys.
-- `@quantgebra/rbac`: roles (custom and server-made), directly assigned user roles and mappings from OIDC provider groups.
-- `@quantgebra/auth-http`: session cookies, request entity managers, browser/API gates and the OIDC login flow.
+- `@quantgebra/barnowl-auth`: users, service accounts, local passwords, invitations, OIDC, login sessions and API keys.
+- `@quantgebra/barnowl-rbac`: roles (custom and server-made), directly assigned user roles and mappings from OIDC provider groups.
+- `@quantgebra/barnowl-http`: session cookies, request entity managers, browser/API gates and the OIDC login flow.
 
 A user is identified by the issuer that vouches for them and that issuer's subject. Local accounts, service accounts and
 OIDC identities are separate users even when they show the same email address.

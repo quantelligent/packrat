@@ -1,9 +1,9 @@
 // this represents the identity making an application request. Browser logins, personal API keys, service-account API
 // keys, and internal system tasks share one common shape for RBAC checks, repository write checks, and audit labels.
 
-import type {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
+import type {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
 
 // =====================================================================================================================
 // the kinds of authenticated principal recognized by PackRat.

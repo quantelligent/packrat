@@ -2,8 +2,8 @@
 // repository or package-prefix publish scopes against the server's active mounts.
 
 import type {EntityManager} from "@mikro-orm/sql";
-import {AuthError} from "@quantgebra/auth/AuthError.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
+import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
 import {GrantRule, GrantRuleJsonSchema} from "@/core/auth/grant-rule";
 import type {GrantJsonType, GrantRuleJsonType, PermissionDefinition} from "@/core/auth/grant-rule";
 import {GrantRuleRecord} from "@/core/auth/persistence/grant-rule-record";

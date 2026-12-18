@@ -2,8 +2,8 @@
 // compile-time field definitions; the HTTP middleware supplies the actual values.
 
 import type {Actor} from "@/core/auth/actor";
-import type {UserRecord} from "@quantgebra/auth/UserRecord.js";
-import type {LoginSessionRecord} from "@quantgebra/auth/LoginSessionRecord.js";
+import type {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
+import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
 
 declare global {
     namespace Express {

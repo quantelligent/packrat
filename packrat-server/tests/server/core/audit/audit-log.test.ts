@@ -6,7 +6,7 @@ import {AuditLog} from "@/core/audit/audit-log";
 import type {AuditLogPage} from "@/core/audit/audit-log";
 import {AuditLogEntity} from "@/core/audit/persistence/audit-log-entity";
 import type {AuditLogEntityInput} from "@/core/audit/persistence/audit-log-entity";
-import type {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import type {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 import * as testUsers from "@/tests/support/test-users";
 import {TestDatabase} from "@/tests/support/test-database";
 import type {EntityManager} from "@mikro-orm/sql";

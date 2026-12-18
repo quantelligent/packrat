@@ -1,6 +1,6 @@
 import type {EntityManager} from "@mikro-orm/sql";
-import {OidcProviderRecord} from "@quantgebra/auth/oidc/OidcProviderRecord.js";
-import type {OidcProviderSettings} from "@quantgebra/auth/oidc/OidcProviderSettings.js";
+import {OidcProviderRecord} from "@quantgebra/barnowl-auth/oidc/OidcProviderRecord.js";
+import type {OidcProviderSettings} from "@quantgebra/barnowl-auth/oidc/OidcProviderSettings.js";
 
 // =====================================================================================================================
 // a provider as the settings page shows it, with whether a secret exists but never the secret.

@@ -1,14 +1,49 @@
 {
   "name": "@quantgebra/packrat-server",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "license": "Apache-2.0",
-  "description": "Lightweight artifact repository built with Express",
+  "description": "PackRat artifact repository server: Web UI, Maven, npm, NuGet, PyPI, OCI, and generic package registries, Streamable HTTP MCP server, and BarnOwl OIDC/local/API-key auth & RBAC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/quantgebra/packrat.git",
+    "directory": "packrat-server"
+  },
+  "homepage": "https://github.com/quantgebra/packrat#readme",
+  "bugs": {
+    "url": "https://github.com/quantgebra/packrat/issues"
+  },
+  "keywords": [
+    "packrat",
+    "artifact-repository",
+    "package-registry",
+    "maven",
+    "npm",
+    "nuget",
+    "pypi",
+    "oci",
+    "mcp",
+    "oidc"
+  ],
   "main": "dist/main.js",
   "type": "commonjs",
+  "bin": {
+    "packrat-server": "./dist/main.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "ui",
+    "docs",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\"",
     "copy-assets": "node -e \"require('node:fs').cpSync('src/modules/maven/protocol/metadata-release.xml', 'dist/modules/maven/protocol/metadata-release.xml')\"",
-    "build": "npm run clean && tsc && tsc-alias && npm run copy-assets && tsc -p tsconfig.browser.json",
+    "build": "npm run clean && tsc && tsc-alias && npm run copy-assets && node -e \"require('node:fs').chmodSync('dist/main.js', 0o755)\" && tsc -p tsconfig.browser.json",
     "check": "tsc --noEmit && tsc -p tsconfig.browser.json && tsc -p tsconfig.tests.json && depcruise src",
     "start": "node -r dotenv/config dist/main.js",
     "dev": "dotenv_config_path=.env.dev node --watch --watch-path=src --watch-path=ui -r ts-node/register/files -r tsconfig-paths/register -r dotenv/config src/main.ts",
@@ -19,10 +54,10 @@
     "@mikro-orm/core": "7.2.4",
     "@mikro-orm/postgresql": "7.2.4",
     "@mikro-orm/sql": "7.2.4",
-    "@quantgebra/auth": "file:vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz",
-    "@quantgebra/auth-http": "file:vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz",
+    "@quantgebra/barnowl-auth": "^1.0.1-dev.7.g1830ee5",
+    "@quantgebra/barnowl-http": "^1.0.1-dev.7.g1830ee5",
+    "@quantgebra/barnowl-rbac": "^1.0.1-dev.7.g1830ee5",
     "@quantgebra/packrat-skills": "workspace:*",
-    "@quantgebra/rbac": "file:vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz",
     "@renovatebot/pep440": "^4.2.4",
     "adm-zip": "^0.5.10",
     "dotenv": "^16.4.7",

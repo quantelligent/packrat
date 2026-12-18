@@ -11,9 +11,9 @@ import {AuthorizationPolicy} from "@/core/auth/authorization-policy";
 import {Permissions} from "@/core/auth/permissions";
 import * as testUtils from "@/tests/support/test-utils";
 import * as uploadKeyFixture from "@/tests/support/upload-key-fixture";
-import {AuthService} from "@quantgebra/auth/AuthService.js";
-import type {LoginSessionRecord} from "@quantgebra/auth/LoginSessionRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {AuthService} from "@quantgebra/barnowl-auth/AuthService.js";
+import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 import type {EntityManager} from "@mikro-orm/sql";
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -22,8 +22,8 @@ import type {IncomingFile} from "@/core/transactions/transaction-publisher";
 import {TransactionError, Transaction} from "@/core/transactions/transaction";
 import type {Actor} from "@/core/auth/actor";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
-import * as requestOrigin from "@quantgebra/auth-http/RequestOrigin.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
+import * as requestOrigin from "@quantgebra/barnowl-http/RequestOrigin.js";
 
 // =====================================================================================================================
 // the answer to a refused publish: what npm prints and PackRat's error code.

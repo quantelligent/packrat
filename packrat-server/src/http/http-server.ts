@@ -28,8 +28,8 @@ import {McpTools} from "@/http/mcp/mcp-tools";
 import {SkillsArchive} from "@/http/skills/skills-archive";
 import {SkillsController} from "@/http/skills/skills-controller";
 import {ArtifactsModule} from "@/modules/artifacts/artifacts-module";
-import {OidcLoginFlow} from "@quantgebra/auth-http/OidcLoginFlow.js";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import {OidcLoginFlow} from "@quantgebra/barnowl-http/OidcLoginFlow.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 import * as loginCookie from "@/http/auth/login-cookie";
 
 // =====================================================================================================================

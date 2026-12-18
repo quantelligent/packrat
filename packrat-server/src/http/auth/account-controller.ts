@@ -4,16 +4,16 @@
 import * as express from "express";
 import type {Request, Response} from "express";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
-import {AuthError} from "@quantgebra/auth/AuthError.js";
-import {AuthService} from "@quantgebra/auth/AuthService.js";
-import type {LocalAuthentication} from "@quantgebra/auth/local/LocalAuthentication.js";
-import type {LoginSessionRecord} from "@quantgebra/auth/LoginSessionRecord.js";
-import {OidcProviderRecord} from "@quantgebra/auth/oidc/OidcProviderRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
-import {RoleMappingRecord} from "@quantgebra/rbac/RoleMappingRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
+import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
+import {AuthService} from "@quantgebra/barnowl-auth/AuthService.js";
+import type {LocalAuthentication} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
+import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
+import {OidcProviderRecord} from "@quantgebra/barnowl-auth/oidc/OidcProviderRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
+import {RoleMappingRecord} from "@quantgebra/barnowl-rbac/RoleMappingRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
 import type {PageRenderer, PageTemplate} from "@/http/pages/page-renderer";
 
 // =====================================================================================================================

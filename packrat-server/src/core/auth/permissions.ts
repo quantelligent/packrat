@@ -1,15 +1,15 @@
 // turns RBAC role assignments (built-in administrators, server-made publish:* roles, and custom GrantRule records)
-// into PackRat request Actors, and serves as the RolePolicy for @quantgebra/rbac's RoleService.
+// into PackRat request Actors, and serves as the RolePolicy for @quantgebra/barnowl-rbac's RoleService.
 
 import type {EntityManager} from "@mikro-orm/sql";
-import type {LoginSessionRecord} from "@quantgebra/auth/LoginSessionRecord.js";
-import type {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import type {UserRecord} from "@quantgebra/auth/UserRecord.js";
-import {RoleMappingRecord} from "@quantgebra/rbac/RoleMappingRecord.js";
-import type {RolePolicy} from "@quantgebra/rbac/RolePolicy.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {RoleService} from "@quantgebra/rbac/RoleService.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
+import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
+import type {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import type {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
+import {RoleMappingRecord} from "@quantgebra/barnowl-rbac/RoleMappingRecord.js";
+import type {RolePolicy} from "@quantgebra/barnowl-rbac/RolePolicy.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {RoleService} from "@quantgebra/barnowl-rbac/RoleService.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
 import {Actor} from "@/core/auth/actor";
 import {GeneratedRoles} from "@/core/auth/generated-roles";
 import {GrantRule} from "@/core/auth/grant-rule";

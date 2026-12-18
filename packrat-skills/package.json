@@ -1,8 +1,25 @@
 {
   "name": "@quantgebra/packrat-skills",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "license": "Apache-2.0",
-  "description": "Agent skills for operating PackRat artifact repository servers and publishing packages",
+  "description": "Official LLM agent skills for PackRat: packrat-packages (consuming and publishing artifacts via package managers and CLI transactions) and packrat-server (deploying, administering, and automating PackRat via REST and MCP)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/quantgebra/packrat.git",
+    "directory": "packrat-skills"
+  },
+  "homepage": "https://github.com/quantgebra/packrat#readme",
+  "bugs": {
+    "url": "https://github.com/quantgebra/packrat/issues"
+  },
+  "keywords": [
+    "packrat",
+    "agent-skills",
+    "skills",
+    "mcp",
+    "llm",
+    "artifact-repository"
+  ],
   "main": "dist/skills-catalog.js",
   "types": "dist/skills-catalog.d.ts",
   "type": "commonjs",
@@ -13,11 +30,14 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
     "skills",
-    "src",
-    "tsconfig.json",
+    "LICENSE",
+    "NOTICE",
     "README.md"
   ],
   "bin": {

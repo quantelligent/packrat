@@ -1,5 +1,5 @@
 // this is the repository itself, without its HTTP face: the accounts, service accounts, logins, and API keys (shared
-// with YardDog through @quantgebra/auth and @quantgebra/rbac), the server-made publish:* roles and custom permission
+// with YardDog through @quantgebra/barnowl-auth and @quantgebra/barnowl-rbac), the server-made publish:* roles and custom permission
 // rules, the audit log, the enabled package modules, and the shared transaction lifecycle they publish through. It
 // knows nothing about how requests arrive; http/http-server.ts serves it over HTTP, and main.ts puts the two together.
 
@@ -12,14 +12,14 @@ import {AuthorizationPolicy} from "@/core/auth/authorization-policy";
 import {GeneratedRoles} from "@/core/auth/generated-roles";
 import {Permissions} from "@/core/auth/permissions";
 import {RuleService} from "@/core/auth/rule-service";
-import {RoleService} from "@quantgebra/rbac/RoleService.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
-import {AuthService} from "@quantgebra/auth/AuthService.js";
-import {LocalAuthentication} from "@quantgebra/auth/local/LocalAuthentication.js";
-import type {FirstAdministratorOutcome} from "@quantgebra/auth/local/LocalAuthentication.js";
-import {OidcAuthentication} from "@quantgebra/auth/oidc/OidcAuthentication.js";
-import {OidcProviders} from "@quantgebra/auth/oidc/OidcProviders.js";
+import {RoleService} from "@quantgebra/barnowl-rbac/RoleService.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
+import {AuthService} from "@quantgebra/barnowl-auth/AuthService.js";
+import {LocalAuthentication} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
+import type {FirstAdministratorOutcome} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
+import {OidcAuthentication} from "@quantgebra/barnowl-auth/oidc/OidcAuthentication.js";
+import {OidcProviders} from "@quantgebra/barnowl-auth/oidc/OidcProviders.js";
 import {AuditService} from "@/core/audit/audit-service";
 import {AuditLog} from "@/core/audit/audit-log";
 import {DownloadStats} from "@/core/stats/download-stats";

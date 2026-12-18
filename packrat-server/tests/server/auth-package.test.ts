@@ -1,10 +1,10 @@
 // this checks that PackRat loads the shared auth, RBAC, and HTTP packages from their builds and registers both record sets.
 
 import {describe, expect, it} from "vitest";
-import * as authSchemasModule from "@quantgebra/auth/AuthSchemas.js";
-import * as rbacSchemasModule from "@quantgebra/rbac/RbacSchemas.js";
-import {AdministratorsRolePolicy} from "@quantgebra/rbac/AdministratorsRolePolicy.js";
-import {SessionCookie} from "@quantgebra/auth-http/SessionCookie.js";
+import * as authSchemasModule from "@quantgebra/barnowl-auth/AuthSchemas.js";
+import * as rbacSchemasModule from "@quantgebra/barnowl-rbac/RbacSchemas.js";
+import {AdministratorsRolePolicy} from "@quantgebra/barnowl-rbac/AdministratorsRolePolicy.js";
+import {SessionCookie} from "@quantgebra/barnowl-http/SessionCookie.js";
 
 describe("shared auth packages", () => {
     it("loads auth and RBAC schemas from their builds", () => {

@@ -13,10 +13,10 @@ import {RepositoryEntitySchema} from "@/core/namespace/repository-entity";
 import {AuditLog} from "@/core/audit/audit-log";
 import type {AuditLogPage} from "@/core/audit/audit-log";
 import {AuditLogEntity} from "@/core/audit/persistence/audit-log-entity";
-import {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 
 // =====================================================================================================================
 // execute raw SQLite statements on a file before Database.open upgrades its schema.

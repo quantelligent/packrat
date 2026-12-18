@@ -7,9 +7,9 @@ import {TestServer} from "@/tests/support/test-server";
 import * as testUtils from "@/tests/support/test-utils";
 import * as testUsers from "@/tests/support/test-users";
 import type {ActorAndLoginSession} from "@/core/auth/authentication-service";
-import type {LoginSessionRecord} from "@quantgebra/auth/LoginSessionRecord.js";
-import {OidcProviderRecord} from "@quantgebra/auth/oidc/OidcProviderRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
+import {OidcProviderRecord} from "@quantgebra/barnowl-auth/oidc/OidcProviderRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 
 // ---------------------------------------------------------------------------------------------------------------------
 function csrfTokenIn(page: string): string {

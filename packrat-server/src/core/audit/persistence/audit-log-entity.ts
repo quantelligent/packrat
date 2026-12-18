@@ -3,7 +3,7 @@
 import {EntitySchema, sql} from "@mikro-orm/core";
 import type {FilterQuery} from "@mikro-orm/core";
 import type {EntityManager} from "@mikro-orm/sql";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 
 // =====================================================================================================================
 // the kinds of actor the audit log tells apart; "system" is the server acting on its own.

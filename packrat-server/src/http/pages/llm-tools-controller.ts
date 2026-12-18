@@ -3,7 +3,7 @@
 // snippets for Claude Code, Antigravity, and Kimi Code.
 
 import * as express from "express";
-import * as requestOrigin from "@quantgebra/auth-http/RequestOrigin.js";
+import * as requestOrigin from "@quantgebra/barnowl-http/RequestOrigin.js";
 import type {McpToolDefinition, McpTools} from "@/http/mcp/mcp-tools";
 import type {PageRenderer, PageTemplate} from "@/http/pages/page-renderer";
 import type {SkillsArchive, SkillSummary} from "@/http/skills/skills-archive";

@@ -4,10 +4,10 @@
 
 import {afterAll, beforeEach, describe, expect, it} from "vitest";
 import type {EntityManager} from "@mikro-orm/sql";
-import {AuthError} from "@quantgebra/auth/AuthError.js";
-import type {NewApiKey} from "@quantgebra/auth/apikey/ApiKeyAuthentication.js";
-import {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
+import type {NewApiKey} from "@quantgebra/barnowl-auth/apikey/ApiKeyAuthentication.js";
+import {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 import {ApiKeyService} from "@/core/auth/api-key-service";
 import * as testUsers from "@/tests/support/test-users";
 import * as testUtils from "@/tests/support/test-utils";

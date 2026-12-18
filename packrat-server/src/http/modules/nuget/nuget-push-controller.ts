@@ -14,7 +14,7 @@ import type {IncomingFile} from "@/core/transactions/transaction-publisher";
 import {TransactionError, Transaction} from "@/core/transactions/transaction";
 import type {Actor} from "@/core/auth/actor";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 
 // =====================================================================================================================
 // this accepts NuGet package pushes from authenticated package clients.

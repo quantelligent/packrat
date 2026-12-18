@@ -9,7 +9,7 @@ import {afterAll, afterEach, beforeEach, describe, expect, it} from "vitest";
 import {Main} from "@/main";
 import {ServerConfig} from "@/server/server-config";
 import * as testUtils from "@/tests/support/test-utils";
-import type {FirstAdministratorOutcome, InviteLink} from "@quantgebra/auth/local/LocalAuthentication.js";
+import type {FirstAdministratorOutcome, InviteLink} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
 
 const PASSWORD: string = "correct horse battery staple";
 

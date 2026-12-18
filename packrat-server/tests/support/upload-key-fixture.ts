@@ -1,14 +1,14 @@
 // supplies service-account API key actors for storage-level tests and real RBAC-scoped service-account or personal API
-// keys for HTTP tests, exercising the unified @quantgebra/auth + RBAC publish model without static credentials.
+// keys for HTTP tests, exercising the unified @quantgebra/barnowl-auth + RBAC publish model without static credentials.
 
 import * as crypto from "node:crypto";
 import type {EntityManager} from "@mikro-orm/sql";
-import type {NewApiKey} from "@quantgebra/auth/apikey/ApiKeyAuthentication.js";
-import {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {RoleService} from "@quantgebra/rbac/RoleService.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
+import type {NewApiKey} from "@quantgebra/barnowl-auth/apikey/ApiKeyAuthentication.js";
+import {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {RoleService} from "@quantgebra/barnowl-rbac/RoleService.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
 import {Actor} from "@/core/auth/actor";
 import {ApiKeyService} from "@/core/auth/api-key-service";
 import {GeneratedRoles} from "@/core/auth/generated-roles";

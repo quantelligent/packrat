@@ -5,7 +5,7 @@ import * as crypto from "node:crypto";
 import type {EntityManager} from "@mikro-orm/sql";
 import request from "supertest";
 import {afterAll, describe, expect, it} from "vitest";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 import * as testUtils from "@/tests/support/test-utils";
 import {TestServer} from "@/tests/support/test-server";
 

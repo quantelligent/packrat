@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // the program: one running copy of the app, the repository (PackRatServer) and its HTTP face (HttpServer), built
 // together and shut down in order. Starting this file as a program (see the end of it) runs Main.main, which reads the
 // settings, opens the database and listens, or runs the command named on the command line; importing it, as the tests
@@ -11,8 +12,8 @@ import {ServerEnvironment} from "@/server-environment";
 import {HttpServer} from "@/http/http-server";
 import * as path from "node:path";
 import {Database} from "@/database";
-import {AuthTool} from "@quantgebra/auth/local/AuthTool.js";
-import type {FirstAdministratorOutcome} from "@quantgebra/auth/local/LocalAuthentication.js";
+import {AuthTool} from "@quantgebra/barnowl-auth/local/AuthTool.js";
+import type {FirstAdministratorOutcome} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
 
 // =====================================================================================================================
 // one running copy of the app: the repository and the HTTP server in front of it.

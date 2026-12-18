@@ -3,9 +3,9 @@
 // OIDC provider groups without writing custom rules.
 
 import type {EntityManager} from "@mikro-orm/sql";
-import {RoleMappingRecord} from "@quantgebra/rbac/RoleMappingRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
+import {RoleMappingRecord} from "@quantgebra/barnowl-rbac/RoleMappingRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
 import type {Mount} from "@/core/namespace/mount";
 
 // =====================================================================================================================

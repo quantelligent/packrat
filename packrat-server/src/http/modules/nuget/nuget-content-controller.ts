@@ -13,7 +13,7 @@ import type {DownloadStats} from "@/core/stats/download-stats";
 import {NugetModule} from "@/modules/nuget/nuget-module";
 import * as routeParams from "@/http/route-params";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 
 // =====================================================================================================================
 // what Express reads from a Range header: the ranges, -1 when none can be satisfied, -2 when the header is malformed,

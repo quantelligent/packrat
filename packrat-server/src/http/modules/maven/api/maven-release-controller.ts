@@ -11,7 +11,7 @@ import type {PublishedFile} from "@/core/catalog/catalog-reader";
 import type {DownloadStats} from "@/core/stats/download-stats";
 import * as routeParams from "@/http/route-params";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 
 // =====================================================================================================================
 export class MavenReleaseController {

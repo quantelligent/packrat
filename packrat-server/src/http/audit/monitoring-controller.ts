@@ -7,7 +7,7 @@ import type {AuditLog, AuditLogFilterInput, AuditLogPage} from "@/core/audit/aud
 import type {AuditActorType} from "@/core/audit/persistence/audit-log-entity";
 import type {PageRenderer} from "@/http/pages/page-renderer";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 
 // accepted names for the kinds of people or programs that perform an action.
 const AUDIT_ACTOR_TYPES: readonly string[] = [

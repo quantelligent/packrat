@@ -1,14 +1,37 @@
 {
   "name": "@quantgebra/packrat-cli",
-  "version": "0.1.9",
+  "version": "1.0.0",
   "license": "Apache-2.0",
-  "description": "CLI for the PackRat artifact repository",
+  "description": "Command-line client for the PackRat artifact repository: multi-profile authentication, API key inspection, upload transactions, buildinfo, Maven settings, PyPI helpers, and generic artifact downloads",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/quantgebra/packrat.git",
+    "directory": "packrat-cli"
+  },
+  "homepage": "https://github.com/quantgebra/packrat#readme",
+  "bugs": {
+    "url": "https://github.com/quantgebra/packrat/issues"
+  },
+  "keywords": [
+    "packrat",
+    "cli",
+    "artifact-repository",
+    "package-registry",
+    "maven",
+    "npm",
+    "nuget",
+    "pypi",
+    "oci"
+  ],
   "main": "dist/cli.js",
   "type": "commonjs",
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
-    "src",
-    "tsconfig.json",
+    "LICENSE",
+    "NOTICE",
     "README.md"
   ],
   "bin": {

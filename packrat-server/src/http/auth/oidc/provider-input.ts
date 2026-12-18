@@ -1,7 +1,7 @@
-import {AuthError} from "@quantgebra/auth/AuthError.js";
-import {AuthService} from "@quantgebra/auth/AuthService.js";
-import * as oidcProviderSettings from "@quantgebra/auth/oidc/OidcProviderSettings.js";
-import type {OidcProviderJsonType} from "@quantgebra/auth/oidc/OidcProviderSettings.js";
+import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
+import {AuthService} from "@quantgebra/barnowl-auth/AuthService.js";
+import * as oidcProviderSettings from "@quantgebra/barnowl-auth/oidc/OidcProviderSettings.js";
+import type {OidcProviderJsonType} from "@quantgebra/barnowl-auth/oidc/OidcProviderSettings.js";
 
 // =====================================================================================================================
 // what a provider's name looks like.

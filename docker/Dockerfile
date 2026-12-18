@@ -5,9 +5,8 @@
 FROM node:24-bookworm-slim AS build
 RUN npm install --global pnpm@12.14.0
 WORKDIR /workspace
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packrat-server/package.json packrat-server/
-COPY packrat-server/vendor packrat-server/vendor
 COPY packrat-cli/package.json packrat-cli/
 COPY packrat-skills/package.json packrat-skills/
 RUN pnpm install --frozen-lockfile --filter @quantgebra/packrat-server...
@@ -32,9 +31,8 @@ RUN apt-get update \
     && chown packrat:packrat /data
 RUN npm install --global pnpm@12.14.0
 WORKDIR /workspace
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packrat-server/package.json packrat-server/
-COPY packrat-server/vendor packrat-server/vendor
 COPY packrat-cli/package.json packrat-cli/
 COPY packrat-skills/package.json packrat-skills/
 COPY packrat-skills/skills packrat-skills/skills

@@ -3,7 +3,7 @@
 
 import * as crypto from "node:crypto";
 import type {EntityManager} from "@mikro-orm/sql";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // who a test user is.

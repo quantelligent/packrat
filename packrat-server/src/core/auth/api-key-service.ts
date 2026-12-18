@@ -1,14 +1,14 @@
-// manages multi-key API credentials for human users and non-interactive service accounts over @quantgebra/auth's
+// manages multi-key API credentials for human users and non-interactive service accounts over @quantgebra/barnowl-auth's
 // shared ApiKeyAuthentication: each owner can hold multiple named keys with optional expiration and an optional
 // read-only ceiling, and authentication returns both the key record (for audit logs and transaction ownership) and its
 // active owner account.
 
 import type {EntityManager} from "@mikro-orm/sql";
-import {AuthError} from "@quantgebra/auth/AuthError.js";
-import {ApiKeyAuthentication} from "@quantgebra/auth/apikey/ApiKeyAuthentication.js";
-import type {ApiKeyRequest, AuthenticatedApiKey, NewApiKey} from "@quantgebra/auth/apikey/ApiKeyAuthentication.js";
-import {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import type {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
+import {ApiKeyAuthentication} from "@quantgebra/barnowl-auth/apikey/ApiKeyAuthentication.js";
+import type {ApiKeyRequest, AuthenticatedApiKey, NewApiKey} from "@quantgebra/barnowl-auth/apikey/ApiKeyAuthentication.js";
+import {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import type {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 
 // =====================================================================================================================
 // a key that authenticated a request together with the enabled user or service account it acts as.

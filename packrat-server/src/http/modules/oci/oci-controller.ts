@@ -2,7 +2,7 @@
 import express from "express";
 import type {NextFunction, Request, RequestHandler, Response} from "express";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 import type {AuthController} from "@/http/auth/auth-controller";
 import type {AuditService} from "@/core/audit/audit-service";
 import {ExpressRequestFacts} from "@/http/audit/express-request-facts";

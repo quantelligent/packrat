@@ -16,8 +16,8 @@ import type {NpmRepository} from "@/modules/npm/persistence/npm-repository";
 import type {DownloadStats, PackageVersionDownloads, RepositoryVersionDownloads} from "@/core/stats/download-stats";
 import * as routeParams from "@/http/route-params";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
-import * as requestOrigin from "@quantgebra/auth-http/RequestOrigin.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
+import * as requestOrigin from "@quantgebra/barnowl-http/RequestOrigin.js";
 
 // =====================================================================================================================
 // one sort link in the npm index toolbar.

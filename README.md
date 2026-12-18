@@ -71,6 +71,16 @@ container with one data volume: a SQLite database by default, or Postgres when c
   become visible on an explicit commit that validates every declared file and checksum is present — a failed or
   interrupted upload can't leave a half-published, broken release in the repository.
 
+## Packages
+
+All three workspace packages are published to public npm under `@quantgebra/*` (`latest` on `v*` release tags, `dev` on `main`):
+
+| Package | CLI binary | Purpose |
+| --- | --- | --- |
+| [`@quantgebra/packrat-server`](packrat-server/README.md) | `packrat-server` | Express artifact repository server, browser UI, `/mcp` endpoint, and `packrat-server auth` recovery CLI. |
+| [`@quantgebra/packrat-cli`](packrat-cli/README.md) | `packrat` | Multi-profile CLI for API key verification (`whoami`), upload transactions, `buildinfo`, Maven settings, PyPI uploads, and generic artifact downloads. |
+| [`@quantgebra/packrat-skills`](packrat-skills/README.md) | `packrat-skills` | Official LLM agent skills (`packrat-packages` and `packrat-server`) and local skill installer. |
+
 ## Development
 
 This repository is a pnpm workspace with three packages: `packrat-server/` (the `@quantgebra/packrat-server` Express

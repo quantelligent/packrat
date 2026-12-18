@@ -7,11 +7,11 @@ import type {EntityManager} from "@mikro-orm/sql";
 import type {Actor} from "@/core/auth/actor";
 import type {ApiKeyAndOwner, ApiKeyService} from "@/core/auth/api-key-service";
 import {Permissions} from "@/core/auth/permissions";
-import {AuthService} from "@quantgebra/auth/AuthService.js";
-import type {LoginSessionRecord} from "@quantgebra/auth/LoginSessionRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import {UserRoleRecord} from "@quantgebra/rbac/UserRoleRecord.js";
+import {AuthService} from "@quantgebra/barnowl-auth/AuthService.js";
+import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
 
 // =====================================================================================================================
 // who sent a request, the browser login when there is one, and whether a supplied cookie is no longer a login.

@@ -12,7 +12,7 @@ import type {DownloadStats} from "@/core/stats/download-stats";
 import {ArtifactsModule} from "@/modules/artifacts/artifacts-module";
 import * as routeParams from "@/http/route-params";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 
 // =====================================================================================================================
 // this connects published artifact HTTP requests to the catalog and repository.

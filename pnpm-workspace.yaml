@@ -10,6 +10,5 @@ allowBuilds:
   # allow esbuild to install the native executable used by the test tools.
   esbuild: true
 
-# the private auth packages refer to one another by version; use the vendored build for that dependency too.
-overrides:
-  "@quantgebra/auth": "file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz"
+minimumReleaseAgeExclude:
+  - '@quantgebra/*'

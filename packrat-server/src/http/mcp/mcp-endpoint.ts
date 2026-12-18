@@ -3,7 +3,7 @@
 
 import * as express from "express";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 import type {ServerVersion} from "@/server/server-version";
 import type {McpToolCallResult, McpToolDefinition, McpTools} from "@/http/mcp/mcp-tools";
 

@@ -2,8 +2,8 @@
 
 import * as express from "express";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
-import * as requestOrigin from "@quantgebra/auth-http/RequestOrigin.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
+import * as requestOrigin from "@quantgebra/barnowl-http/RequestOrigin.js";
 import type {AuthController} from "@/http/auth/auth-controller";
 import type {DownloadStats, PackageVersionDownloads, RepositoryVersionDownloads} from "@/core/stats/download-stats";
 import {OciModule} from "@/modules/oci/oci-module";

@@ -4,9 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@quantgebra/auth': file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz
-
 importers:
 
   .: {}
@@ -53,18 +50,18 @@ importers:
       '@mikro-orm/sql':
         specifier: 7.2.4
         version: 7.2.4(@mikro-orm/core@7.2.4)
-      '@quantgebra/auth':
-        specifier: file:vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz
-        version: file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz(@mikro-orm/core@7.2.4)
-      '@quantgebra/auth-http':
-        specifier: file:vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz
-        version: file:packrat-server/vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz(@mikro-orm/core@7.2.4)(express@5.3.0(supports-color@5.5.0))
+      '@quantgebra/barnowl-auth':
+        specifier: ^1.0.1-dev.7.g1830ee5
+        version: 1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)
+      '@quantgebra/barnowl-http':
+        specifier: ^1.0.1-dev.7.g1830ee5
+        version: 1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)(express@5.3.0(supports-color@5.5.0))
+      '@quantgebra/barnowl-rbac':
+        specifier: ^1.0.1-dev.7.g1830ee5
+        version: 1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)
       '@quantgebra/packrat-skills':
         specifier: workspace:*
         version: link:../packrat-skills
-      '@quantgebra/rbac':
-        specifier: file:vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz
-        version: file:packrat-server/vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz(@mikro-orm/core@7.2.4)
       '@renovatebot/pep440':
         specifier: ^4.2.4
         version: 4.2.4
@@ -595,22 +592,19 @@ packages:
   '@paralleldrive/cuid2@2.3.1':
     resolution: {integrity: sha512-XO7cAxhnTZl0Yggq6jOgjiOHhbgcO4NqFqwSmQpjK3b6TEE6Uj/jfSk6wzYyemh3+I0sHirKSetjQwn5cZktFw==}
 
-  '@quantgebra/auth-http@file:packrat-server/vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz':
-    resolution: {integrity: sha512-P4Ml2zqIB8x9UJZhbdHMcDHDZGfik3NRIle+Vm5y/8sbeTldaYCR8XQXwaATTXMosj7n3jmJiq/OTR75dObq2Q==, tarball: file:packrat-server/vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz}
-    version: 1.0.0
+  '@quantgebra/barnowl-auth@1.0.1-dev.7.g1830ee5':
+    resolution: {integrity: sha512-jXFczhuBCj7ZSMh2FWrxFnlnQiXQbd08DRfNWKqDDnEsQHxdBv6hYcGkPKzfwOMip/QgTSls4lZGyCZukqev6Q==}
+    peerDependencies:
+      '@mikro-orm/core': ^7.2.4
+
+  '@quantgebra/barnowl-http@1.0.1-dev.7.g1830ee5':
+    resolution: {integrity: sha512-x1/aaCGQjaNP2p2ENyrdCtmk3XgfL7Sbpj9Fo2YAEVZGCSmNsPknDz5rx4dj/ygfOEzVofQkfq1ePLs+GyqjvA==}
     peerDependencies:
       '@mikro-orm/core': ^7.2.4
       express: ^5.3.0
 
-  '@quantgebra/auth@file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz':
-    resolution: {integrity: sha512-ifRHogMRQT84tY04UWmTmhHLqp2bPdcGdR37LIuekWA5CdCBBo6ZX1JBUH3G4Ou7CpXEPB4swrLItNKjp9zdBQ==, tarball: file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz}
-    version: 1.0.0
-    peerDependencies:
-      '@mikro-orm/core': ^7.2.4
-
-  '@quantgebra/rbac@file:packrat-server/vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz':
-    resolution: {integrity: sha512-Btd5lAM/AAYtaRWpb0ZIs1jdasqEsPbgQXCgqgVqwF9FN/3MFyCt+6+NFybGxuHBh3q4latm7vJCWsJtE8E4vg==, tarball: file:packrat-server/vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz}
-    version: 1.0.0
+  '@quantgebra/barnowl-rbac@1.0.1-dev.7.g1830ee5':
+    resolution: {integrity: sha512-OImQ+it80qiHEkDcgGsLZX7Gh8p+QagyOBY3N6rma+TzspdNaXUIqidLS4ceJURzC/Vqt+FcyViMroojvsBSxQ==}
     peerDependencies:
       '@mikro-orm/core': ^7.2.4
 
@@ -2303,23 +2297,23 @@ snapshots:
     dependencies:
       '@noble/hashes': 1.8.0
 
-  '@quantgebra/auth-http@file:packrat-server/vendor/quantgebra-auth-http-1.0.0-b7eb5e2-uncommitted-20261216162124.tgz(@mikro-orm/core@7.2.4)(express@5.3.0(supports-color@5.5.0))':
-    dependencies:
-      '@mikro-orm/core': 7.2.4
-      '@quantgebra/auth': file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz(@mikro-orm/core@7.2.4)
-      express: 5.3.0(supports-color@5.5.0)
-
-  '@quantgebra/auth@file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz(@mikro-orm/core@7.2.4)':
+  '@quantgebra/barnowl-auth@1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)':
     dependencies:
       '@mikro-orm/core': 7.2.4
       '@node-rs/argon2': 2.2.2
       openid-client: 6.9.1
       zod: 4.6.7
 
-  '@quantgebra/rbac@file:packrat-server/vendor/quantgebra-rbac-1.0.0-b7eb5e2.tgz(@mikro-orm/core@7.2.4)':
+  '@quantgebra/barnowl-http@1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)(express@5.3.0(supports-color@5.5.0))':
     dependencies:
       '@mikro-orm/core': 7.2.4
-      '@quantgebra/auth': file:packrat-server/vendor/quantgebra-auth-1.0.0-b7eb5e2-uncommitted-20261216162122.tgz(@mikro-orm/core@7.2.4)
+      '@quantgebra/barnowl-auth': 1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)
+      express: 5.3.0(supports-color@5.5.0)
+
+  '@quantgebra/barnowl-rbac@1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)':
+    dependencies:
+      '@mikro-orm/core': 7.2.4
+      '@quantgebra/barnowl-auth': 1.0.1-dev.7.g1830ee5(@mikro-orm/core@7.2.4)
 
   '@renovatebot/pep440@4.2.4': {}
 

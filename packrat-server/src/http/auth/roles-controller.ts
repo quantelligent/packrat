@@ -5,11 +5,11 @@
 import * as express from "express";
 import type {Request, Response} from "express";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
-import {AuthError} from "@quantgebra/auth/AuthError.js";
-import {OidcProviderRecord} from "@quantgebra/auth/oidc/OidcProviderRecord.js";
-import {RoleRecord} from "@quantgebra/rbac/RoleRecord.js";
-import type {MappingInput, ProviderGroupView, RoleService, RoleView} from "@quantgebra/rbac/RoleService.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
+import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
+import {OidcProviderRecord} from "@quantgebra/barnowl-auth/oidc/OidcProviderRecord.js";
+import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
+import type {MappingInput, ProviderGroupView, RoleService, RoleView} from "@quantgebra/barnowl-rbac/RoleService.js";
 import type {RuleInput, RuleService, RulesView, RuleView} from "@/core/auth/rule-service";
 import type {PageRenderer, PageTemplate} from "@/http/pages/page-renderer";
 import * as timeViewModule from "@/http/pages/time-view";

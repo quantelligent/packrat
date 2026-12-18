@@ -5,8 +5,8 @@ import type {EntityManager} from "@mikro-orm/sql";
 import {Validation} from "@/core/validation/validation";
 import {AuditLogEntity} from "@/core/audit/persistence/audit-log-entity";
 import type {AuditActorType, AuditAuthMethod, AuditLogDetails, AuditLogEntityFilter} from "@/core/audit/persistence/audit-log-entity";
-import {ApiKeyRecord} from "@quantgebra/auth/apikey/ApiKeyRecord.js";
-import {UserRecord} from "@quantgebra/auth/UserRecord.js";
+import {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
 
 // =====================================================================================================================
 // one audit event as the monitoring API sends it: the stored event, with dates as text and the login of its actor.

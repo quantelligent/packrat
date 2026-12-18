@@ -14,7 +14,7 @@ Code is grouped by layer first and by feature within each layer, so the tree is 
 
 Each layer imports only the layers listed above it, and only `src/http/` uses Express; `.dependency-cruiser.cjs` enforces both.
 
-The repository is a pnpm workspace with two packages: `packrat-server/` (published as `@quantgebra/packrat-server`, the Express server described below) and `packrat-cli/` (published as `@quantgebra/packrat-cli`, the `packrat` command-line client). The workspace root holds only shared configuration and documentation; each package keeps its own sources, tests, and toolchain configuration.
+The repository is a pnpm workspace with three packages published under `@quantgebra/*`: `packrat-server/` (`@quantgebra/packrat-server`, the Express server described below), `packrat-cli/` (`@quantgebra/packrat-cli`, the `packrat` command-line client), and `packrat-skills/` (`@quantgebra/packrat-skills`, the shipped LLM agent skills and `packrat-skills` installer CLI). The workspace root holds only shared configuration, CI scripts, and documentation; each package keeps its own sources, tests, and toolchain configuration.
 
 Use `@/` imports for project modules instead of relative imports. For example,
 `import {Main} from "@/main"` points to `packrat-server/src/main.ts`. Classes, interfaces and types are imported by name; functions and constants through their module (`import * as registry from "@/server/module-registry"`), as AGENTS.md rule 7 describes.
@@ -100,8 +100,6 @@ packrat-server/               @quantgebra/packrat-server package: the Express se
     support/                  test server, database, login and temporary filesystem helpers
 
   docs/                       deployment, usage and development documentation; the server serves the Maven guides
-  vendor/                     tarballs of the auth, auth-http and rbac packages shared with YardDog, replaced by
-                              scripts/update-auth.sh
 
 packrat-cli/                  @quantgebra/packrat-cli package: the packrat command-line client
   src/                        command implementations, HTTP client, and configuration

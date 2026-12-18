@@ -3,8 +3,8 @@
 
 import * as express from "express";
 import type {EntityManager} from "@mikro-orm/sql";
-import * as requestEntityManagers from "@quantgebra/auth-http/RequestEntityManagers.js";
-import * as requestOrigin from "@quantgebra/auth-http/RequestOrigin.js";
+import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
+import * as requestOrigin from "@quantgebra/barnowl-http/RequestOrigin.js";
 import type {HttpModule, ModuleOverview, ModuleOverviewPackage, ModuleOverviewRepository} from "@/http/http-module";
 import type {PageRenderer, PageTemplate} from "@/http/pages/page-renderer";
 
