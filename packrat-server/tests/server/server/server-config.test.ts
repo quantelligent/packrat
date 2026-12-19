@@ -38,6 +38,7 @@ const MANAGED_ENVIRONMENT_VARIABLE_NAMES: string[] = [
     "DATABASE_URL",
     "PACKRAT_DATA_ROOT",
     "STATIC_CACHE",
+    "PACKRAT_ALLOW_INSECURE_HTTP",
     "NODE_ENV",
 ];
 // the managed environment values captured before each test.
@@ -141,6 +142,7 @@ describe("server configuration", () => {
         process.env.DATABASE_URL = "postgres://packrat:packrat@127.0.0.1:5432/packrat";
         process.env.PACKRAT_DATA_ROOT = path.join(root, "data");
         process.env.STATIC_CACHE = "0";
+        process.env.PACKRAT_ALLOW_INSECURE_HTTP = "true";
         process.env.NODE_ENV = "production";
         process.env.TEST_LOGIN_ENABLED = "yes";
 
@@ -157,6 +159,7 @@ describe("server configuration", () => {
         expect(serverConfig.core.databaseUrl).toBe("postgres://packrat:packrat@127.0.0.1:5432/packrat");
         expect(serverConfig.core.dataRoot).toBe(path.join(root, "data"));
         expect(serverConfig.core.isStaticCacheEnabled).toBe(false);
+        expect(serverConfig.core.isInsecureHttpAllowed).toBe(true);
         expect(serverConfig.core.cleanupIntervalMs).toBe(60 * 60 * 1000);
         expect(serverConfig.core.isTestLoginEnabled).toBe(false);
     });
@@ -179,6 +182,7 @@ describe("server configuration", () => {
         expect(serverConfig.core.isStaticCacheEnabled).toBe(true);
         expect(serverConfig.core.host).toBeNull();
         expect(serverConfig.core.isTestLoginEnabled).toBe(false);
+        expect(serverConfig.core.isInsecureHttpAllowed).toBe(false);
     });
 });
 

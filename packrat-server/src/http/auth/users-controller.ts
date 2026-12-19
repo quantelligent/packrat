@@ -481,10 +481,10 @@ export class UsersController {
         await this.runDirectoryAction(
             req,
             res,
-            async (entityManager: EntityManager): Promise<DirectoryActionOutcome> => {
+            async (entityManager: EntityManager, currentUser: UserRecord): Promise<DirectoryActionOutcome> => {
                 const userId: string = routeParams.routeParam(req, "userId");
                 const user: UserRecord = await UserRecord.findByIdOrRefuse(entityManager, userId);
-                user.enable();
+                user.enable(entityManager, currentUser);
                 return {
                     notice: `Enabled account "${user.username}".`,
                     link: null,

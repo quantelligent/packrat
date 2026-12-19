@@ -115,6 +115,7 @@ async function createTestApp(): Promise<ReleaseRouterTestApp> {
     core: {
       ...baseConfig.core,
       isTestLoginEnabled: true,
+      isInsecureHttpAllowed: true,
     },
   });
   const serverModule: typeof import("@/main") = await import("@/main.js");

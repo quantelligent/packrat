@@ -9,13 +9,12 @@ import {AuthenticationService, ActorAndLoginSession} from "@/core/auth/authentic
 import type {TestUserInput} from "@/core/auth/authentication-service";
 import type {Actor} from "@/core/auth/actor";
 import type {AuthorizationPolicy} from "@/core/auth/authorization-policy";
-import * as loginCookie from "@/http/auth/login-cookie";
 import type {PageRenderer, PageTemplate} from "@/http/pages/page-renderer";
 import * as routeParams from "@/http/route-params";
 import {AuthError} from "@quantgebra/barnowl-auth/AuthError.js";
 import type {AuthService} from "@quantgebra/barnowl-auth/AuthService.js";
 import type {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
-import type {InviteInfo, LocalAuthentication} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
+import type {InviteInfo, LocalAuthentication, LocalLoginOutcome} from "@quantgebra/barnowl-auth/local/LocalAuthentication.js";
 import type {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
 import {OidcProviderRecord} from "@quantgebra/barnowl-auth/oidc/OidcProviderRecord.js";
 import type {OidcProvider} from "@quantgebra/barnowl-auth/oidc/OidcProvider.js";
@@ -25,6 +24,7 @@ import * as tokenSecrets from "@quantgebra/barnowl-auth/TokenSecrets.js";
 import {LoginSessionGate} from "@quantgebra/barnowl-http/LoginSessionGate.js";
 import type {OidcLoginFlow} from "@quantgebra/barnowl-http/OidcLoginFlow.js";
 import type {OidcLoginOutcome} from "@quantgebra/barnowl-http/OidcLoginFlow.js";
+import type {SessionCookie} from "@quantgebra/barnowl-http/SessionCookie.js";
 import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 import * as requestOrigin from "@quantgebra/barnowl-http/RequestOrigin.js";
 import * as userLoginSessionAndActors from "@quantgebra/barnowl-http/UserLoginSessionAndActors.js";
@@ -254,6 +254,8 @@ export class AuthController {
     private readonly authenticationService: AuthenticationService;
     // accounts of this server: signing in, links to choose a password, and changing it.
     private readonly localAuthentication: LocalAuthentication;
+    // the session cookie configured for this server's HTTP security mode.
+    private readonly sessionCookie: SessionCookie;
     // shared OIDC authorization-code flow.
     private readonly oidcLoginFlow: OidcLoginFlow;
     private readonly oidcProviders: OidcProviders;
@@ -278,6 +280,7 @@ export class AuthController {
         authenticationService: AuthenticationService,
         authService: AuthService,
         localAuthentication: LocalAuthentication,
+        sessionCookie: SessionCookie,
         oidcLoginFlow: OidcLoginFlow,
         oidcProviders: OidcProviders,
         authorizationPolicy: AuthorizationPolicy,
@@ -286,6 +289,7 @@ export class AuthController {
     ) {
         this.authenticationService = authenticationService;
         this.localAuthentication = localAuthentication;
+        this.sessionCookie = sessionCookie;
         this.oidcLoginFlow = oidcLoginFlow;
         this.oidcProviders = oidcProviders;
         this.authorizationPolicy = authorizationPolicy;
@@ -293,7 +297,7 @@ export class AuthController {
         this.pageRenderer = pageRenderer;
         const loginSessionGate: LoginSessionGate<Actor> = new LoginSessionGate<Actor>(
             authService,
-            loginCookie.PACKRAT_SESSION_COOKIE,
+            sessionCookie,
             {
                 publicPrefixes: [],
                 loginPath: "/auth/login",
@@ -363,9 +367,9 @@ export class AuthController {
 
     // -----------------------------------------------------------------------------------------------------------------
     // take the cookie of a login that has ended away.
-    private clearInvalidLogin(req: Request, res: Response, result: ActorAndLoginSession): void {
+    private clearInvalidLogin(_req: Request, res: Response, result: ActorAndLoginSession): void {
         if (result.isSessionInvalid) {
-            loginCookie.PACKRAT_SESSION_COOKIE.clear(req, res);
+            this.sessionCookie.clear(res);
         }
     }
 
@@ -377,7 +381,7 @@ export class AuthController {
                 (entityManager: EntityManager) => this.authenticationService.authenticate(
                     entityManager,
                     AuthController.getProvidedApiSecret(req),
-                    loginCookie.PACKRAT_SESSION_COOKIE.tokenOf(req) ?? null,
+                    this.sessionCookie.tokenOf(req) ?? null,
                 ),
             );
             AuthController.attach(req, result);
@@ -409,7 +413,7 @@ export class AuthController {
                 (entityManager: EntityManager) => this.authenticationService.authenticate(
                     entityManager,
                     AuthController.getProvidedApiSecret(req),
-                    loginCookie.PACKRAT_SESSION_COOKIE.tokenOf(req) ?? null,
+                    this.sessionCookie.tokenOf(req) ?? null,
                 ),
             );
             if (result.actor) {
@@ -436,7 +440,7 @@ export class AuthController {
                 (entityManager: EntityManager) => this.authenticationService.authenticate(
                     entityManager,
                     AuthController.getProvidedApiSecret(req),
-                    loginCookie.PACKRAT_SESSION_COOKIE.tokenOf(req) ?? null,
+                    this.sessionCookie.tokenOf(req) ?? null,
                 ),
             );
             if (result.actor) {
@@ -505,7 +509,7 @@ export class AuthController {
     private async currentSession(req: Request, res: Response): Promise<void> {
         try {
             const result: ActorAndLoginSession = await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
-                (entityManager: EntityManager) => this.authenticationService.resolveLogin(entityManager, loginCookie.PACKRAT_SESSION_COOKIE.tokenOf(req) ?? null),
+                (entityManager: EntityManager) => this.authenticationService.resolveLogin(entityManager, this.sessionCookie.tokenOf(req) ?? null),
             );
             if (result.actor !== null && result.user !== null && result.loginSession !== null) {
                 res.json({
@@ -534,7 +538,7 @@ export class AuthController {
     // -----------------------------------------------------------------------------------------------------------------
     // end the login, take its cookie away and go back to the start.
     private async logout(req: Request, res: Response): Promise<void> {
-        const token: string | null = loginCookie.PACKRAT_SESSION_COOKIE.tokenOf(req) ?? null;
+        const token: string | null = this.sessionCookie.tokenOf(req) ?? null;
         let destination: string = "/";
         if (token !== null) {
             const recognized: ActorAndLoginSession = await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
@@ -557,20 +561,20 @@ export class AuthController {
                 }
             }
         }
-        loginCookie.PACKRAT_SESSION_COOKIE.clear(req, res);
+        this.sessionCookie.clear(res);
         res.redirect(destination);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
     // end the login, clear the cookies and browser storage, and start a fresh sign-in.
     private async resetSiteData(req: Request, res: Response): Promise<void> {
-        const token: string | null = loginCookie.PACKRAT_SESSION_COOKIE.tokenOf(req) ?? null;
+        const token: string | null = this.sessionCookie.tokenOf(req) ?? null;
         if (token !== null) {
             await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
                 (entityManager: EntityManager) => this.authenticationService.logout(entityManager, token),
             );
         }
-        loginCookie.PACKRAT_SESSION_COOKIE.clear(req, res);
+        this.sessionCookie.clear(res);
         res.setHeader("Clear-Site-Data", '"cookies", "storage"');
         res.setHeader("Cache-Control", "no-store");
         res.redirect("/auth/login");
@@ -628,17 +632,32 @@ export class AuthController {
     private async login(req: Request, res: Response, next: NextFunction): Promise<void> {
         const username: string = AuthController.field(req, "username");
         const returnTo: string = AuthController.safeReturnTo(AuthController.field(req, "returnTo"));
+        const userAgent: string | null = req.get("user-agent") ?? null;
         try {
-            const loginSession: LoginSessionRecord = await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
+            const outcome: LocalLoginOutcome = await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
                 (entityManager: EntityManager) => this.localAuthentication.login(
                     entityManager,
                     username,
                     AuthController.field(req, "password"),
                     req.ip ?? "unknown",
+                    userAgent,
                 ),
             );
-            loginCookie.PACKRAT_SESSION_COOKIE.set(req, res, loginSession);
-            res.redirect(303, returnTo);
+            if (outcome.kind === "logged-in") {
+                this.sessionCookie.set(res, outcome.loginSession);
+                res.redirect(303, returnTo);
+            }
+            else if (outcome.kind === "throttled") {
+                res.setHeader("Retry-After", String(outcome.retryAfterSeconds));
+                res.status(429)
+                    .type("html")
+                    .send(await this.renderLogin(res, returnTo, username, outcome.message));
+            }
+            else {
+                res.status(401)
+                    .type("html")
+                    .send(await this.renderLogin(res, returnTo, username, outcome.message));
+            }
         } catch (error: unknown) {
             if (error instanceof AuthError) {
                 res.status(AuthController.statuses[error.reason] ?? 400)
@@ -720,9 +739,17 @@ export class AuthController {
                 res.status(400).type("html").send(this.renderInvite(token, info, "The two passwords differ."));
             } else {
                 const loginSession: LoginSessionRecord = await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
-                    (entityManager: EntityManager) => this.localAuthentication.acceptInvite(entityManager, token, password),
+                    (entityManager: EntityManager) => this.localAuthentication.acceptInvite(
+                        entityManager,
+                        token,
+                        password,
+                        {
+                            address: req.ip ?? null,
+                            userAgent: req.get("user-agent") ?? null,
+                        },
+                    ),
                 );
-                loginCookie.PACKRAT_SESSION_COOKIE.set(req, res, loginSession);
+                this.sessionCookie.set(res, loginSession);
                 res.redirect(303, "/");
             }
         } catch (error: unknown) {
@@ -817,7 +844,7 @@ export class AuthController {
             const loginSession: LoginSessionRecord = await requestEntityManagers.entityManagerOf<EntityManager>(res).transactional(
                 (entityManager: EntityManager) => this.authenticationService.establishTestLogin(entityManager, input),
             );
-            loginCookie.PACKRAT_SESSION_COOKIE.set(req, res, loginSession);
+            this.sessionCookie.set(res, loginSession);
             res.json({
                 user: {
                     userId: loginSession.userId,

@@ -6,20 +6,20 @@
 | :--- | :--- | :--- |
 | `GET /health` | None | Liveness and stamped build identity: `{ "status": "ok", "version": "0.1.0-...", "commit": "abc1234", "builtAt": "..." }`. |
 | `GET /api/features` | None | Boolean map of enabled package modules (`maven`, `nuget`, `pypi`, `artifacts`, `oci`, `npm`). |
-| `GET /api/skills` | API key (`Bearer yd_...`) | Lists every agent skill shipped with this server (`name`, `description`, `files`). |
-| `GET /api/skills.tar.gz` | API key (`Bearer yd_...`) | Downloads `packrat-skills.tar.gz` ready to unpack straight into `~/.agents/skills`. |
+| `GET /api/skills` | API key (`Bearer pr_...`) | Lists every agent skill shipped with this server (`name`, `description`, `files`). |
+| `GET /api/skills.tar.gz` | API key (`Bearer pr_...`) | Downloads `packrat-skills.tar.gz` ready to unpack straight into `~/.agents/skills`. |
 | `GET /llm-tools` | Browser login session | Interactive Web UI guide for downloading skills and connecting MCP clients. |
 | `GET /llm-tools/skills.tar.gz` *(alias `/account/keys/skills.tar.gz`)* | Browser login session | Browser download of `packrat-skills.tar.gz`. |
-| `POST /mcp` *(alias `POST /api/mcp`)* | API key (`Bearer yd_...`) | Stateless Streamable HTTP Model Context Protocol (JSON-RPC 2.0) endpoint (`GET`/`DELETE` return `405`). |
-| `POST /transactions` & `/transactions/:id/*` | API key (`Bearer yd_...`) with publish permission | Atomic multi-file staging, provenance metadata (`PATCH /transactions/:id/metadata`), status inspection, commit, and cancel. |
+| `POST /mcp` *(alias `POST /api/mcp`)* | API key (`Bearer pr_...`) | Stateless Streamable HTTP Model Context Protocol (JSON-RPC 2.0) endpoint (`GET`/`DELETE` return `405`). |
+| `POST /transactions` & `/transactions/:id/*` | API key (`Bearer pr_...`) with publish permission | Atomic multi-file staging, provenance metadata (`PATCH /transactions/:id/metadata`), status inspection, commit, and cancel. |
 
-*(Note: Cookie-only browser requests to `/api/skills*` and `/mcp` are rejected with `401 Unauthorized` so cross-site pages cannot invoke API or MCP endpoints with ambient cookies. Always pass `Authorization: Bearer yd_...`.)*
+*(Note: Cookie-only browser requests to `/api/skills*` and `/mcp` are rejected with `401 Unauthorized` so cross-site pages cannot invoke API or MCP endpoints with ambient cookies. Always pass `Authorization: Bearer pr_...`.)*
 
 ---
 
 ## 2. Connecting MCP Clients to `/mcp`
 
-Save an API key (generated on **Integrate -> API keys** at `/account/keys/new`, ideally with **Read-only** ceiling enabled) in `~/.config/packrat/credentials.env` (mode `600`) as `PACKRAT_API_KEY=yd_...`.
+Save an API key (generated on **Integrate -> API keys** at `/account/keys/new`, ideally with **Read-only** ceiling enabled) in `~/.config/packrat/credentials.env` (mode `600`) as `PACKRAT_API_KEY=pr_...`.
 
 ### Claude Code (CLI one-liner)
 
@@ -40,7 +40,7 @@ Save an API key (generated on **Integrate -> API keys** at `/account/keys/new`, 
       "type": "http",
       "url": "https://packrat.example/mcp",
       "headers": {
-        "Authorization": "Bearer yd_..."
+        "Authorization": "Bearer pr_..."
       }
     }
   }
@@ -70,7 +70,7 @@ Export `PACKRAT_API_KEY` before launching `kimi` (`set -a && . ~/.config/packrat
     "packrat": {
       "url": "https://packrat.example/mcp",
       "headers": {
-        "Authorization": "Bearer yd_..."
+        "Authorization": "Bearer pr_..."
       }
     }
   }

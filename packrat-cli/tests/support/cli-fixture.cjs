@@ -7,7 +7,7 @@ const childProcess = require("node:child_process");
 const crypto = require("node:crypto");
 
 // the fixture upload client key passed to CLI subprocesses; the real-server fixture replaces it with a key it generated.
-const UPLOAD_KEY = `yd_${"ab".repeat(22)}`;
+const UPLOAD_KEY = `pr_${"ab".repeat(22)}`;
 
 // =====================================================================================================================
 class CliFixture {

@@ -15,9 +15,9 @@ const TEST_TIMEOUT_MS: number = 20000;
 // =====================================================================================================================
 // extract the newly minted API key revealed once in the /account/keys HTML banner.
 function readMintedKey(html: string): string {
-    const match: RegExpExecArray | null = /<code>(yd_[A-Za-z0-9_-]{30,})<\/code>/.exec(html);
+    const match: RegExpExecArray | null = /<code>(pr_[A-Za-z0-9_-]{30,})<\/code>/.exec(html);
     if (match === null) {
-        throw new Error("expected minted yd_... key in /account/keys banner");
+        throw new Error("expected minted pr_... key in /account/keys banner");
     }
     const result: string = match[1];
     return result;
@@ -333,7 +333,7 @@ describe("unified api keys, service accounts, and rbac publish scopes", () => {
             .expect(200);
         expect(keyLogs.body.items.length).toBeGreaterThan(0);
         expect(keyLogs.body.items[0].actorApiKeyId).toBe(fullKeyId);
-        expect(keyLogs.body.items[0].actorApiKeyLabel).toContain("personal-full (yd_");
+        expect(keyLogs.body.items[0].actorApiKeyLabel).toContain("personal-full (pr_");
     }, TEST_TIMEOUT_MS);
 
     it("manages service accounts, repository publish roles, custom subpath rules, and account disablement", async () => {

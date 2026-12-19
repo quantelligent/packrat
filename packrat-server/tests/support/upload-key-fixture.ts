@@ -38,7 +38,7 @@ export function uploadKeyActor(
     const apiKey: ApiKeyRecord = new ApiKeyRecord({
         id,
         tokenHash: "test-hash",
-        prefix: "yd_test0",
+        prefix: "pr_test0",
         name: "test-upload",
         userId: owner.id,
         createdBy: owner.id,

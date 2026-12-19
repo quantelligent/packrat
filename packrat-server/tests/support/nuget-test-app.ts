@@ -22,6 +22,7 @@ import {Permissions} from "@/core/auth/permissions";
 import {OidcProviders} from "@quantgebra/barnowl-auth/oidc/OidcProviders.js";
 import {OidcAuthentication} from "@quantgebra/barnowl-auth/oidc/OidcAuthentication.js";
 import {OidcLoginFlow} from "@quantgebra/barnowl-http/OidcLoginFlow.js";
+import type {SessionCookie} from "@quantgebra/barnowl-http/SessionCookie.js";
 import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 import * as loginCookie from "@/http/auth/login-cookie";
 import {TransactionClient} from "@/tests/support/transactions/transaction-client";
@@ -73,14 +74,16 @@ export async function createNugetTestApp(root: string, database: Database): Prom
         new Permissions(),
     );
     const oidcProviders: OidcProviders = new OidcProviders();
+    const sessionCookie: SessionCookie = loginCookie.createSessionCookie(true);
     const authController: AuthController = new AuthController(
         authenticationService,
         authService,
         new LocalAuthentication(authService),
+        sessionCookie,
         new OidcLoginFlow(
             oidcProviders,
             new OidcAuthentication(authService),
-            loginCookie.PACKRAT_SESSION_COOKIE,
+            sessionCookie,
             "/auth/oidc",
         ),
         oidcProviders,
@@ -100,6 +103,7 @@ export async function createNugetTestApp(root: string, database: Database): Prom
         transactionService,
     );
     const app: express.Express = express();
+    app.set("trust proxy", 1);
     app.use(requestEntityManagers.createRequestHandler(database.entityManager()));
     app.use(NugetModule.mount.path, nugetController.createRouter());
     return {

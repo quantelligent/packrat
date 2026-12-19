@@ -70,7 +70,8 @@ Provider logout can end only PackRat's login, use the standard OIDC end-session 
 ## Browser logins and changes
 
 - The browser receives only the opaque `packrat_session` cookie.
-- The cookie is HttpOnly and SameSite=Lax, lasts eight hours, and carries Secure when the request uses HTTPS.
+- The cookie is HttpOnly and SameSite=Lax, lasts eight hours, and carries Secure by default (set
+  `PACKRAT_ALLOW_INSECURE_HTTP=true` only for local plain-HTTP development).
 - The shared browser gate checks the session and roles on every protected page.
 - Browser changes require the session's CSRF token and reject a foreign Origin. Package-client credentials use the
   package gate rather than a browser session.
@@ -78,7 +79,7 @@ Provider logout can end only PackRat's login, use the standard OIDC end-session 
 
 ## API keys & service accounts
 
-Signed-in users mint and revoke multiple named `yd_...` API keys on **Integrate -> API keys** (`/account/keys` and
+Signed-in users mint and revoke multiple named `pr_...` API keys on **Integrate -> API keys** (`/account/keys` and
 `/account/keys/new`), with an optional expiration in days and an optional **read-only ceiling**. Clicking any key on
 `/account/keys` (or `/account/keys/<key-id>`) shows its live effective permissions, role and OIDC group trace, ceiling
 behavior, and recent audited actions performed with that key; machine clients can inspect the same effective

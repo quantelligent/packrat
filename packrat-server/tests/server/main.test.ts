@@ -40,6 +40,7 @@ afterEach(async () => {
 function options(name: string): ServerConfigInput {
     const result: ServerConfigInput = {
         core: {
+            isInsecureHttpAllowed: true,
             dataRoot: path.join(root, name, "artifacts"),
             databaseUrl: null,
             publicPath: path.join(root, "public"),

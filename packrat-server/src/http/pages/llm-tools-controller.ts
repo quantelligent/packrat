@@ -85,7 +85,7 @@ export class LlmToolsController {
         const result: string = [
             "mkdir -p ~/.config/packrat && chmod 700 ~/.config/packrat",
             `cat > ${CREDENTIALS_ENV_PATH} <<'EOF'`,
-            "PACKRAT_API_KEY=yd_…",
+            "PACKRAT_API_KEY=pr_…",
             "EOF",
             `chmod 600 ${CREDENTIALS_ENV_PATH}`,
         ].join("\n");
@@ -159,7 +159,7 @@ export class LlmToolsController {
                     type: "http",
                     url: mcpUrl,
                     headers: {
-                        Authorization: "Bearer yd_…",
+                        Authorization: "Bearer pr_…",
                     },
                 },
             },
@@ -201,7 +201,7 @@ export class LlmToolsController {
                 packrat: {
                     url: mcpUrl,
                     headers: {
-                        Authorization: "Bearer yd_…",
+                        Authorization: "Bearer pr_…",
                     },
                 },
             },

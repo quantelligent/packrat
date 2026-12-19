@@ -24,6 +24,8 @@ export class ApiKeyService {
     // =================================================================================================================
     // CLASS
     // =================================================================================================================
+    // the product-specific prefix every PackRat API key secret starts with.
+    public static readonly API_KEY_PREFIX: string = "pr_";
 
     // =================================================================================================================
     // INSTANCE
@@ -32,7 +34,9 @@ export class ApiKeyService {
     private readonly apiKeyAuthentication: ApiKeyAuthentication;
 
     // -----------------------------------------------------------------------------------------------------------------
-    constructor(apiKeyAuthentication: ApiKeyAuthentication = new ApiKeyAuthentication()) {
+    constructor(
+        apiKeyAuthentication: ApiKeyAuthentication = new ApiKeyAuthentication(ApiKeyService.API_KEY_PREFIX),
+    ) {
         this.apiKeyAuthentication = apiKeyAuthentication;
     }
 

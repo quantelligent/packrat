@@ -29,6 +29,7 @@ export class TestServer {
             const serverConfig: ServerConfig = new ServerConfig({
                 core: {
                     isTestLoginEnabled: true,
+                    isInsecureHttpAllowed: true,
                     dataRoot: tempRoot,
                     databaseUrl: null,
                     publicPath: path.resolve(__dirname, "..", "..", "ui", "public"),

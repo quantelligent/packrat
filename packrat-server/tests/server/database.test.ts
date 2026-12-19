@@ -155,7 +155,7 @@ describe("database", () => {
                     \`expires_at\` datetime null,
                     \`last_used_at\` datetime null
                 )`,
-                "INSERT INTO `app_api_key` VALUES ('k1', 'hash-1', 'yd_abc12', 'personal', 'u1', 'u1', '2026-01-01T00:00:00.000Z', null, null)",
+                "INSERT INTO `app_api_key` VALUES ('k1', 'hash-1', 'pr_abc12', 'personal', 'u1', 'u1', '2026-01-01T00:00:00.000Z', null, null)",
                 `CREATE TABLE \`repositories\` (
                     \`id\` text not null primary key,
                     \`module_name\` text not null,

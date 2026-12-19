@@ -60,8 +60,8 @@ describe("ApiKeyService", () => {
             ),
         );
 
-        expect(first.token).toMatch(/^yd_/);
-        expect(second.token).toMatch(/^yd_/);
+        expect(first.token).toMatch(/^pr_/);
+        expect(second.token).toMatch(/^pr_/);
         expect(first.key.isReadOnly).toBe(true);
         expect(second.key.isReadOnly).toBe(false);
 

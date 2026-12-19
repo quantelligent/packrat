@@ -51,7 +51,7 @@ container with one data volume: a SQLite database by default, or Postgres when c
   permission rules, and provider-group mappings managed at `/admin/roles`, and users and non-interactive service
   accounts managed at `/admin/users`. PackRat maintains server-made repository publish roles (`publish:all`,
   `publish:maven:releases`, `publish:npm:main`, `publish:oci:main`, etc.) alongside custom sub-path publish rules.
-  Signed-in users mint multiple named `yd_...` API keys on `/account/keys` (with optional expiration and optional
+  Signed-in users mint multiple named `pr_...` API keys on `/account/keys` (with optional expiration and optional
   read-only ceiling), while administrators also issue named keys for service accounts (`service:<username>`). Secrets
   are revealed once and only their SHA-256 hashes are stored, with last-used timestamps tracked and per-key revocation
   or whole-account disablement at any time. Administrators can delete unused Maven releases or packages when they have

@@ -24,10 +24,10 @@ Administrators configure OpenID Connect providers on **Admin -> Authentication**
 
 ## 3. Managing Service Accounts & API Keys (`/admin/users` & `/account/keys`)
 
-- **Personal API keys**: Any signed-in user can mint multiple named `yd_...` keys on **Integrate -> API keys** (`/account/keys/new`), with an optional expiration in days and an optional **read-only ceiling** (recommended for workstation package reads and LLM/MCP agents).
+- **Personal API keys**: Any signed-in user can mint multiple named `pr_...` keys on **Integrate -> API keys** (`/account/keys/new`), with an optional expiration in days and an optional **read-only ceiling** (recommended for workstation package reads and LLM/MCP agents).
 - **Service accounts for CI publishing**:
   - Create one non-interactive service account (`service:<username>`) per CI pipeline or repository owner on **Admin -> Users -> + New service account** (`/admin/users/service-accounts/new`).
-  - Assign only the narrowest publish role(s) the pipeline needs (for example `publish:maven:releases` or a custom sub-path role), then click **Issue key** to mint a named `yd_...` key on `/account/keys/new`.
+  - Assign only the narrowest publish role(s) the pipeline needs (for example `publish:maven:releases` or a custom sub-path role), then click **Issue key** to mint a named `pr_...` key on `/account/keys/new`.
   - Provenance and `/monitoring` audit logs record the real account identity (`service:<username>` or `user:<username>`), and keys can be revoked individually on `/account/keys` or disabled all at once by disabling the service account on `/admin/users`.
 - If a CI job fails with `403 upload_forbidden`, verify on `/admin/users/<id>/roles` and `/account/keys` that the key's owner holds a publish role covering the target mount and that the key does not have a **read-only ceiling** enabled.
 
@@ -52,7 +52,7 @@ Open **Admin -> Monitoring** (`/monitoring`) to filter recorded audit events by 
 
 | Common Problem | What to Check |
 | :--- | :--- |
-| `401 Unauthorized` from Maven / Gradle / pip / npm / Docker | Client did not send credentials or sent a revoked, expired, disabled-account, or malformed key (`yd_...`). Note that Docker requires `docker login <host>` first, and Maven `<server><id>` in `settings.xml` must match `<repository><id>` / `-DaltDeploymentRepository=<id>::<url>`. |
+| `401 Unauthorized` from Maven / Gradle / pip / npm / Docker | Client did not send credentials or sent a revoked, expired, disabled-account, or malformed key (`pr_...`). Note that Docker requires `docker login <host>` first, and Maven `<server><id>` in `settings.xml` must match `<repository><id>` / `-DaltDeploymentRepository=<id>::<url>`. |
 | `403 Forbidden` / `upload_forbidden` on publish | The API key has a **read-only ceiling**, or its owner account (user or service account) lacks an RBAC publish role/rule covering the target mount. |
 | `400 snapshots_not_supported` | Maven build attempted to deploy a `-SNAPSHOT` version. Strip `-SNAPSHOT` before deploying to PackRat. |
 | `400 invalid_checksum` / `checksum_mismatch` on transaction commit | A staged checksum sidecar (`.sha1`, `.md5`, `.sha256`, `.sha512`) or `buildinfo.json` hash disagreed with the uploaded file bytes. Fix/re-stage the file or cancel the transaction. |

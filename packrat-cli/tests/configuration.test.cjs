@@ -208,7 +208,7 @@ test("whoami reports the active API key's owner, ceiling, roles, and publish pat
         key: {
             id: "11111111-2222-3333-4444-555555555555",
             name: "workstation-key",
-            prefix: "yd_abcd",
+            prefix: "pr_abcd",
             isReadOnly: false,
             createdAt: "2026-12-17T00:00:00.000Z",
             expiresAt: null,
@@ -234,7 +234,7 @@ test("whoami reports the active API key's owner, ceiling, roles, and publish pat
 
     const human = await fixture.run(["whoami"]);
     assert.equal(human.code, 0, human.stderr);
-    assert.match(human.stdout, /Key: workstation-key \(yd_abcd\.\.\.\)/);
+    assert.match(human.stdout, /Key: workstation-key \(pr_abcd\.\.\.\)/);
     assert.match(human.stdout, /Ceiling: full owner permissions/);
     assert.match(human.stdout, /Roles: publish:all/);
     assert.match(human.stdout, /Can publish: yes \(all repositories \(\/\)\)/);

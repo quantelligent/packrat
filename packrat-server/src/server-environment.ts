@@ -24,6 +24,7 @@ export class ServerEnvironment {
                 dataRoot,
                 publicPath: path.join(packageRoot, "ui", "public"),
                 isStaticCacheEnabled: ServerEnvironment.isFlagOn(environment.STATIC_CACHE),
+                isInsecureHttpAllowed: ServerEnvironment.isFlagOn(environment.PACKRAT_ALLOW_INSECURE_HTTP),
                 cleanupIntervalMs: environment.NODE_ENV === "test" ? 0 : 60 * 60 * 1000,
             },
         });

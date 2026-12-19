@@ -31,8 +31,8 @@ packrat-server auth help
 | `HOST` | *(all interfaces)* | Optional bind address (for example `127.0.0.1` or `0.0.0.0`). |
 | `PACKRAT_DATA_ROOT` | `./packrat-server` *(or package dir)* | Directory for `blobs/`, `oci/`, and default `packrat.db`. |
 | `DATABASE_URL` | *(unset — uses SQLite)* | Optional `postgres://` or `postgresql://` connection URL. |
-| `PACKRAT_READ_REQUIRES_AUTH` | `false` | Require authentication (`true`/`1`) for package reads, Web UI browsing, and `/mcp`. |
-| `PACKRAT_SKILLS_ROOT` | *(`@quantgebra/packrat-skills`)* | Override directory for skills served at `/llm-tools` and `/api/skills.tar.gz`. |
+| `PACKRAT_ALLOW_INSECURE_HTTP` | `false` | Omit the `Secure` attribute on `packrat_session` cookies (`true`/`1`) for local plain-HTTP development. |
+| `STATIC_CACHE` | `true` | Set `false` (`0`) in local development to serve static UI assets with `Cache-Control: no-store`. |
 
 ## Container image & documentation
 

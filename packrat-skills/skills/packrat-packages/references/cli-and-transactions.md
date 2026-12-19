@@ -6,7 +6,7 @@ From the PackRat workspace (or installed `@quantgebra/packrat-cli` binary `packr
 
 | Environment Variable | Purpose |
 | :--- | :--- |
-| `PACKRAT_API_KEY` | API key (`yd_...`). Takes precedence over any key saved in `config.yaml`. |
+| `PACKRAT_API_KEY` | API key (`pr_...`). Takes precedence over any key saved in `config.yaml`. |
 | `PACKRAT_PROFILE` | Default profile name when `--profile` is omitted (falls back to `default`). |
 | `PACKRAT_CONFIG_DIR` | Directory holding `config.yaml` (mode `0700` dir, `0600` file; defaults to `~/.config/packrat`). |
 

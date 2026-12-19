@@ -35,6 +35,7 @@ beforeEach(async () => {
             ...base.core,
             dataRoot: root,
             isTestLoginEnabled: true,
+            isInsecureHttpAllowed: true,
         },
         modules: {
             maven: {},

@@ -41,6 +41,7 @@ pnpm --filter @quantgebra/packrat-server start
 | `HOST` | *(all interfaces)* | Optional bind address (`0.0.0.0` in Docker, `127.0.0.1` behind a local reverse proxy). |
 | `PACKRAT_DATA_ROOT` | `packrat-server/` *(or `/data` in Docker)* | Root directory holding `blobs/`, `oci/`, and (when `DATABASE_URL` is unset) `packrat.db`. |
 | `DATABASE_URL` | *(unset -> SQLite)* | Optional `postgres://...` connection URL for multi-process or external Postgres deployments. |
+| `PACKRAT_ALLOW_INSECURE_HTTP` | `false` | Set `true` (`1`) only in local plain-HTTP development to omit the `Secure` flag on `packrat_session` cookies. |
 | `STATIC_CACHE` | `true` | Set `false` (or `0`) in local development so browser CSS/JS asset edits serve with `Cache-Control: no-store`. |
 | `NODE_ENV` | `production` in Docker | When `test`, disables the hourly background abandoned-transaction / unreferenced-blob cleanup timer. |
 
@@ -73,8 +74,8 @@ Authentication is **always enforced** on PackRat (except `GET /health`, `GET /ap
    *(In Docker: `docker compose -f docker/compose.yaml exec packrat node dist/main.js auth reset-link admin`.)*
 3. **Unified account, service-account & API key model**:
    - **Browser sessions** (`/auth/login` via local password or OIDC provider): Human browsing and administration (`/account` shows your account and effective role traces). Browser sessions never publish packages directly; users in the `administrators` role (or a role with an `admin` rule) can manage authentication (`/admin/auth`), roles & permission rules (`/admin/roles`), users & service accounts (`/admin/users`), Maven repositories, unused Maven deletions, PyPI withdrawals, and `/monitoring` audit logs.
-   - **Personal API keys (`yd_...`)**: Self-service on **Integrate -> API keys** (`/account/keys`, multiple named keys per user, optional expiration in days, optional **read-only ceiling**). Act as their owner across package repositories, `/api/skills*`, and `/mcp`, inheriting the owner's RBAC publish roles unless capped as read-only.
-   - **Service accounts & CI API keys (`yd_...`)**: Administrators create non-interactive service accounts (`service:<username>`) on **Admin -> Users** (`/admin/users/service-accounts/new`), grant them server-made repository publish roles (`publish:all`, `publish:maven:releases`, `publish:npm:main`, `publish:oci:main`, etc.) or custom sub-path publish rules on **Admin -> Roles** (`/admin/roles`), and issue named API keys for them on `/account/keys/new`.
+   - **Personal API keys (`pr_...`)**: Self-service on **Integrate -> API keys** (`/account/keys`, multiple named keys per user, optional expiration in days, optional **read-only ceiling**). Act as their owner across package repositories, `/api/skills*`, and `/mcp`, inheriting the owner's RBAC publish roles unless capped as read-only.
+   - **Service accounts & CI API keys (`pr_...`)**: Administrators create non-interactive service accounts (`service:<username>`) on **Admin -> Users** (`/admin/users/service-accounts/new`), grant them server-made repository publish roles (`publish:all`, `publish:maven:releases`, `publish:npm:main`, `publish:oci:main`, etc.) or custom sub-path publish rules on **Admin -> Roles** (`/admin/roles`), and issue named API keys for them on `/account/keys/new`.
 
 ---
 
@@ -84,7 +85,7 @@ Every running PackRat server serves its own version-matched agent skills archive
 
 ```bash
 # Store your API key once in ~/.config/packrat/credentials.env (mode 600):
-#   PACKRAT_API_KEY=yd_...
+#   PACKRAT_API_KEY=pr_...
 # Download and unpack packrat-packages and packrat-server into ~/.agents/skills:
 mkdir -p ~/.agents/skills ~/.claude/skills ~/.gemini/config/skills ~/.kimi-code/skills
 (
@@ -99,7 +100,7 @@ for skill in packrat-packages packrat-server; do
 done
 ```
 
-- **MCP Endpoint**: `https://packrat.example/mcp` (Streamable HTTP transport, authenticated with `Authorization: Bearer yd_...`, exposing read-only catalog, version, file/checksum, metadata, and transaction provenance tools).
+- **MCP Endpoint**: `https://packrat.example/mcp` (Streamable HTTP transport, authenticated with `Authorization: Bearer pr_...`, exposing read-only catalog, version, file/checksum, metadata, and transaction provenance tools).
 
 ---
 

@@ -25,6 +25,7 @@ beforeEach(async () => {
     main = new Main(
         new ServerConfig({
             core: {
+                isInsecureHttpAllowed: true,
                 dataRoot: root,
                 databaseUrl: null,
                 publicPath: path.resolve(__dirname, "..", "..", "..", "..", "ui", "public"),

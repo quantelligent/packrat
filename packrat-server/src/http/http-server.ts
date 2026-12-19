@@ -29,6 +29,7 @@ import {SkillsArchive} from "@/http/skills/skills-archive";
 import {SkillsController} from "@/http/skills/skills-controller";
 import {ArtifactsModule} from "@/modules/artifacts/artifacts-module";
 import {OidcLoginFlow} from "@quantgebra/barnowl-http/OidcLoginFlow.js";
+import type {SessionCookie} from "@quantgebra/barnowl-http/SessionCookie.js";
 import * as requestEntityManagers from "@quantgebra/barnowl-http/RequestEntityManagers.js";
 import * as loginCookie from "@/http/auth/login-cookie";
 
@@ -73,14 +74,18 @@ export class HttpServer {
             () => this.navigation(),
             packRatServer.serverConfig.core.serverVersion,
         );
+        const sessionCookie: SessionCookie = loginCookie.createSessionCookie(
+            packRatServer.serverConfig.core.isInsecureHttpAllowed,
+        );
         this.authController = new AuthController(
             packRatServer.authenticationService,
             packRatServer.authService,
             packRatServer.localAuthentication,
+            sessionCookie,
             new OidcLoginFlow(
                 packRatServer.oidcProviders,
                 packRatServer.oidcAuthentication,
-                loginCookie.PACKRAT_SESSION_COOKIE,
+                sessionCookie,
                 "/auth/oidc",
             ),
             packRatServer.oidcProviders,

@@ -49,9 +49,9 @@ function readTransactionId(response: request.Response): string {
 // =====================================================================================================================
 // extract the newly minted API key revealed once in the /account/keys HTML banner.
 function readMintedKey(html: string): string {
-    const match: RegExpExecArray | null = /<code>(yd_[A-Za-z0-9_-]{30,})<\/code>/.exec(html);
+    const match: RegExpExecArray | null = /<code>(pr_[A-Za-z0-9_-]{30,})<\/code>/.exec(html);
     if (match === null) {
-        throw new Error("expected minted yd_... key in /account/keys banner");
+        throw new Error("expected minted pr_... key in /account/keys banner");
     }
     const result: string = match[1];
     return result;

@@ -24,6 +24,8 @@ export type CoreConfigInput = {
     databaseUrl: string | null;
     // whether the test-only sign-in operation is allowed (programmatic test configuration only).
     isTestLoginEnabled?: boolean;
+    // whether session cookies omit the Secure attribute for local plain-HTTP use; defaults to false.
+    isInsecureHttpAllowed?: boolean;
     // directory containing the HTML, JavaScript, CSS, and images served to browsers.
     publicPath: string;
     // directory containing the Mustache templates for server-rendered pages; defaults to the package's ui/views/.
@@ -53,6 +55,8 @@ export type CoreConfig = {
     databaseUrl: string | null;
     // whether the test-only sign-in operation is allowed.
     isTestLoginEnabled: boolean;
+    // whether session cookies omit the Secure attribute for local plain-HTTP use.
+    isInsecureHttpAllowed: boolean;
     // directory containing the HTML, JavaScript, CSS, and images served to browsers.
     publicPath: string;
     // directory containing the Mustache templates for server-rendered pages.
@@ -114,6 +118,7 @@ export class ServerConfig {
             cleanupIntervalMs: options.core.cleanupIntervalMs,
             databaseUrl: options.core.databaseUrl,
             isTestLoginEnabled: options.core.isTestLoginEnabled ?? false,
+            isInsecureHttpAllowed: options.core.isInsecureHttpAllowed ?? false,
             publicPath: path.resolve(options.core.publicPath),
             viewsRoot: path.resolve(options.core.viewsRoot ?? path.resolve(__dirname, "..", "..", "ui", "views")),
             docsRoot: path.resolve(options.core.docsRoot ?? path.resolve(__dirname, "..", "..", "docs")),
