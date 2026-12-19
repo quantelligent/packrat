@@ -9,6 +9,7 @@ import {MikroORM, NodeSqliteDialect, SqliteDriver} from "@mikro-orm/sql";
 import {MikroORM as PostgreSqlMikroORM} from "@mikro-orm/postgresql";
 import type {EntityManager} from "@mikro-orm/sql";
 import * as authSchemasModule from "@quantgebra/barnowl-auth/AuthSchemas.js";
+import {AuthMigrations} from "@quantgebra/barnowl-auth/migrations/AuthMigrations.js";
 import * as rbacSchemasModule from "@quantgebra/barnowl-rbac/RbacSchemas.js";
 import {RepositoryEntitySchema} from "@/core/namespace/repository-entity";
 import {GrantRuleRecordSchema} from "@/core/auth/persistence/grant-rule-record";
@@ -134,8 +135,12 @@ export class Database {
         }
         if (this.isSqlite) {
             await this.upgradeSqliteAuditLogsIfNeeded();
+            await AuthMigrations.run(this.entityManager().getConnection(), "sqlite");
         }
-        await this.orm.schema.update();
+        else {
+            await AuthMigrations.run(this.entityManager().getConnection(), "postgresql");
+        }
+        await this.orm.schema.update({safe: true});
         await this.normalizeLegacyAuditValues();
     }
 

@@ -14,6 +14,7 @@ import {AuditLog} from "@/core/audit/audit-log";
 import type {AuditLogPage} from "@/core/audit/audit-log";
 import {AuditLogEntity} from "@/core/audit/persistence/audit-log-entity";
 import {ApiKeyRecord} from "@quantgebra/barnowl-auth/apikey/ApiKeyRecord.js";
+import {LoginSessionRecord} from "@quantgebra/barnowl-auth/LoginSessionRecord.js";
 import {RoleRecord} from "@quantgebra/barnowl-rbac/RoleRecord.js";
 import {UserRoleRecord} from "@quantgebra/barnowl-rbac/UserRoleRecord.js";
 import {UserRecord} from "@quantgebra/barnowl-auth/UserRecord.js";
@@ -403,6 +404,79 @@ describe("database", () => {
         }
         finally {
             await recovered.close();
+        }
+    });
+
+    it("upgrades a pre-0.1.0 app_login_session table without id via BarnOwl AuthMigrations", async () => {
+        const filePath: string = path.join(root, "legacy-login-session-packrat.db");
+        await seedLegacySqliteDatabase(
+            filePath,
+            [
+                `CREATE TABLE \`app_user\` (
+                    \`id\` text not null primary key,
+                    \`issuer\` text not null,
+                    \`subject\` text not null,
+                    \`username\` text not null,
+                    \`display_name\` text not null,
+                    \`email\` text null,
+                    \`is_disabled\` integer not null default false,
+                    \`created_at\` datetime not null,
+                    \`last_login_at\` datetime null,
+                    \`provider\` text null,
+                    \`groups\` json null
+                )`,
+                "INSERT INTO `app_user` VALUES ('u1', 'local', 'u1', 'admin', 'Administrator', null, 0, '2026-01-01T00:00:00.000Z', null, null, null)",
+                `CREATE TABLE \`app_login_session\` (
+                    \`token_hash\` text not null primary key,
+                    \`user_id\` text not null,
+                    \`provider\` text not null,
+                    \`groups\` json not null,
+                    \`csrf_token\` text not null,
+                    \`created_at\` datetime not null,
+                    \`expires_at\` datetime not null
+                )`,
+                "INSERT INTO `app_login_session` VALUES ('legacy-hash', 'u1', 'local', '[]', 'csrf-1', '2026-12-18T00:00:00.000Z', '2026-12-19T00:00:00.000Z')",
+                "CREATE TABLE `app_login_session__temp_alter` (`id` text not null primary key)",
+            ],
+        );
+
+        const upgraded: Database = await Database.open(null, filePath);
+        try {
+            const preservedUser: UserRecord | null = await upgraded.entityManager().transactional(
+                (entityManager: EntityManager) => UserRecord.findById(entityManager, "u1"),
+            );
+            expect(preservedUser?.username).toBe("admin");
+
+            const session: LoginSessionRecord = await upgraded.entityManager().transactional(
+                (entityManager: EntityManager) => LoginSessionRecord.create(
+                    entityManager,
+                    {
+                        token: "fresh-packrat-session-token",
+                        userId: "u1",
+                        providerId: "local",
+                        providerGroupNames: [],
+                        csrfToken: "fresh-csrf",
+                        createdAt: new Date("2026-12-18T12:00:00.000Z"),
+                        expiresAt: new Date("2026-12-18T20:00:00.000Z"),
+                    },
+                ),
+            );
+            expect(session.id).toMatch(/^[0-9a-f-]{36}$/);
+        }
+        finally {
+            await upgraded.close();
+        }
+
+        const reopened: Database = await Database.open(null, filePath);
+        try {
+            const sessions: LoginSessionRecord[] = await reopened.entityManager().transactional(
+                (entityManager: EntityManager) => LoginSessionRecord.listNewestFirst(entityManager),
+            );
+            expect(sessions).toHaveLength(1);
+            expect(sessions[0]?.userId).toBe("u1");
+        }
+        finally {
+            await reopened.close();
         }
     });
 });
